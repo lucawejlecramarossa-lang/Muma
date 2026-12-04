@@ -6,14 +6,8 @@
 <title>Museispårvägen Malmköping – Spårvagnssimulator</title>
 <style>
   :root{
-    --bg:#1c2118;
-    --panel:#2a3024;
-    --panel2:#343b2c;
-    --brass:#c9a24b;
-    --cream:#efe8d5;
-    --red:#b8433a;
-    --green:#5d8a4e;
-    --amber:#e0a832;
+    --bg:#1c2118;--panel:#2a3024;--panel2:#343b2c;--brass:#c9a24b;
+    --cream:#efe8d5;--red:#b8433a;--green:#5d8a4e;--amber:#e0a832;
   }
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   html,body{height:100%;overflow:hidden;background:var(--bg);font-family:"Segoe UI",Arial,sans-serif;color:var(--cream)}
@@ -36,15 +30,14 @@
   .digital{display:flex;flex-direction:column;align-items:center;justify-content:center}
   .digital .val{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
   .digital .unit{font-size:10px;color:#b9c0a6;letter-spacing:2px}
-  .digital .notchtxt{font-size:13px;margin-top:5px;padding:2px 12px;border-radius:6px;background:#14170f;font-weight:700}
+  .notchtxt{font-size:13px;margin-top:5px;padding:2px 12px;border-radius:6px;background:#14170f;font-weight:700}
   .notchtxt.brk{color:#e2a08a}.notchtxt.pwr{color:#9fd48a}.notchtxt.off{color:#b9c0a6}
-  #route{display:flex;flex-direction:column;gap:3px;min-width:180px}
+  #route{display:flex;flex-direction:column;gap:3px;min-width:180px;max-height:170px;overflow-y:auto}
   .rstop{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:1px 4px;border-radius:5px}
   .rstop .dot{width:9px;height:9px;border-radius:50%;background:#565e46;flex:none;border:1px solid #14170f}
   .rstop.next .dot{background:var(--amber)}
   .rstop.done .dot{background:var(--green)}
   .rstop.next{background:#414a35}
-  .rstop.terminal{font-weight:700}
   .rstop .arrow{margin-left:auto;font-size:10px;color:var(--amber)}
   #info .row{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:2px 0}
   #info .row b{font-variant-numeric:tabular-nums}
@@ -57,10 +50,31 @@
   }
   button.ctl:hover{background:linear-gradient(#59634b,#454d3a)}
   button.ctl:active{background:var(--brass);color:#14170f}
+  button.ctl.toggled{background:var(--brass);color:#14170f}
   .keys{font-size:10px;color:#9aa286;line-height:1.6;margin-top:4px}
   kbd{background:#14170f;border-radius:3px;padding:0 4px;color:#cfd6bb;font-family:inherit}
+  #editor{
+    position:absolute;top:12px;left:12px;z-index:6;width:250px;
+    background:var(--panel);border:3px solid #14170f;border-radius:12px;padding:10px;
+    display:none;flex-direction:column;gap:6px;max-height:calc(100vh - 30px);overflow-y:auto;
+  }
+  #editor h2{font-size:13px;color:var(--brass);letter-spacing:1px}
+  .toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .tool{background:linear-gradient(#4a5240,#3a4130);border:2px solid #14170f;border-radius:8px;
+    padding:6px 4px;font-size:11px;font-weight:700;cursor:pointer;color:var(--cream)}
+  .tool:hover{background:#454d3a}
+  .tool.active{background:var(--brass);color:#14170f}
+  #toolHint{font-size:10.5px;color:#b9c0a6;line-height:1.5;min-height:30px;background:#14170f;border-radius:6px;padding:5px 7px}
+  .erow{display:flex;gap:5px}
+  .erow button{flex:1;background:linear-gradient(#4a5240,#3a4130);border:2px solid #14170f;border-radius:7px;
+    padding:5px 3px;font-size:10.5px;font-weight:700;color:var(--cream);cursor:pointer}
+  .erow button:hover{background:#454d3a}
+  #ioArea{width:100%;height:64px;font-size:9px;font-family:monospace;background:#14170f;color:#cfd6bb;
+    border:1px solid #3a4130;border-radius:6px;padding:4px;display:none;user-select:text}
+  .snap{display:flex;align-items:center;gap:6px;font-size:11px;color:#b9c0a6}
+  .snap input{accent-color:var(--brass)}
   #overlay{position:absolute;inset:0;background:rgba(18,22,14,.93);display:flex;align-items:center;justify-content:center;z-index:10;overflow-y:auto}
-  #overlay .card{max-width:660px;background:var(--panel);border:3px solid #14170f;border-radius:14px;padding:26px 32px;box-shadow:0 20px 60px rgba(0,0,0,.7);margin:20px}
+  #overlay .card{max-width:680px;background:var(--panel);border:3px solid #14170f;border-radius:14px;padding:26px 32px;box-shadow:0 20px 60px rgba(0,0,0,.7);margin:20px}
   #overlay h1{font-size:24px;color:var(--brass);margin-bottom:4px}
   #overlay h2{font-size:13px;font-weight:400;color:#b9c0a6;margin-bottom:16px}
   #overlay p{font-size:13px;line-height:1.7;margin-bottom:9px}
@@ -73,21 +87,51 @@
   #minimapWrap{position:absolute;top:12px;right:12px;background:rgba(28,33,24,.85);border:2px solid #14170f;border-radius:10px;padding:5px;z-index:4}
   #minimap{display:block;border-radius:6px}
   #minimapWrap .t{font-size:9px;text-align:center;color:#b9c0a6;letter-spacing:1px;padding-top:2px}
-  #viewBtn,#soundBtn{position:absolute;z-index:4;width:auto;flex:none;padding:7px 12px}
+  #soundBtn,#viewBtn,#editBtn{position:absolute;z-index:4;width:auto;flex:none;padding:7px 12px}
   #soundBtn{top:12px;left:12px}
   #viewBtn{top:12px;left:110px}
+  #editBtn{top:12px;left:250px}
 </style>
 </head>
 <body>
 <canvas id="map"></canvas>
-
 <div id="minimapWrap">
   <canvas id="minimap" width="130" height="330"></canvas>
-  <div class="t">MALMKÖPING ↔ HOSJÖ</div>
+  <div class="t">NÄTVERK</div>
 </div>
 <button id="soundBtn" class="ctl">🔊 Ljud</button>
 <button id="viewBtn" class="ctl">🗺 Karta (V)</button>
+<button id="editBtn" class="ctl">🔧 Bygg spår</button>
 <div id="toast"></div>
+
+<div id="editor">
+  <h2>🔧 SPÅRBYGGARE</h2>
+  <div class="toolgrid">
+    <button class="tool" data-tool="pan">🖐 Panorera</button>
+    <button class="tool" data-tool="draw">✏️ Rita spår</button>
+    <button class="tool" data-tool="move">↔️ Flytta punkt</button>
+    <button class="tool" data-tool="curve">〰 Böj spår</button>
+    <button class="tool" data-tool="stop">🚉 Hållplats</button>
+    <button class="tool" data-tool="spawn">📍 Startpunkt</button>
+    <button class="tool" data-tool="delete">🗑 Ta bort</button>
+    <button class="tool" data-tool="switch">🔀 Växel klick</button>
+  </div>
+  <div id="toolHint">Välj ett verktyg. Högerklicka / Esc avbryter.</div>
+  <label class="snap"><input type="checkbox" id="snapChk" checked> Snäpp mot 5 m rutnät</label>
+  <div class="erow">
+    <button id="saveBtn">💾 Spara</button>
+    <button id="defaultBtn">🏭 Standardbanan</button>
+    <button id="clearBtn">🧹 Rensa</button>
+  </div>
+  <div class="erow">
+    <button id="exportBtn">📤 Exportera</button>
+    <button id="importBtn">📥 Importera</button>
+  </div>
+  <textarea id="ioArea" spellcheck="false"></textarea>
+  <div class="erow">
+    <button id="backDriveBtn" style="background:var(--brass);color:#14170f">▶ KLART – KÖR!</button>
+  </div>
+</div>
 
 <div id="cab">
   <div class="cabcol labeled" style="flex:none">
@@ -96,13 +140,11 @@
     <div class="wheellbl" id="hbPct">Lösad</div>
     <div class="btnrow"><button class="ctl" id="hbRelease">Lossa (Z)</button></div>
   </div>
-
   <div class="cabcol labeled" style="flex:none">
     <h3>Körströmbrytare</h3>
     <div id="ctlWrap"><canvas id="ctlWheel" width="215" height="215"></canvas></div>
     <div class="wheellbl">Dra i handtaget eller <kbd>W</kbd>/<kbd>S</kbd></div>
   </div>
-
   <div class="cabcol labeled" style="flex:none">
     <h3>Fartmätare</h3>
     <div class="digital">
@@ -112,19 +154,18 @@
       <div class="notchtxt off" id="notchLbl">FRILÄGE</div>
     </div>
   </div>
-
   <div class="cabcol labeled" style="flex:1;min-width:185px">
-    <h3>Linjekarta</h3>
+    <h3>Hållplatser</h3>
     <div id="route"></div>
   </div>
-
   <div class="cabcol labeled" style="flex:1.1;min-width:225px">
     <h3>Trafikinfo</h3>
     <div id="info">
       <div class="nextstop" id="nextStop">—</div>
       <div class="row"><span>Avstånd:</span><b id="distNext">— m</b></div>
       <div class="row"><span>Riktningsvändare:</span><b id="dirLbl">FRAM</b></div>
-      <div class="row"><span>Hållplatser betjänade:</span><b id="served">0 / 7</b></div>
+      <div class="row"><span>Växel framför:</span><b id="swAhead">—</b></div>
+      <div class="row"><span>Hållplatser betjänade:</span><b id="served">0 / 0</b></div>
       <div class="row"><span>Totalkörd sträcka:</span><b id="odometer">0 m</b></div>
       <div class="warn" id="warnBox"></div>
     </div>
@@ -136,22 +177,23 @@
       <button class="ctl" id="revBtn">⇄ Byt riktning (R)</button>
       <button class="ctl" id="hbApply">🔒 Bromsa (X)</button>
     </div>
-    <div class="keys"><kbd>V</kbd> vy · <kbd>H</kbd> hjälp · <kbd>M</kbd> ljud</div>
+    <div class="keys"><kbd>V</kbd> vy · <kbd>E</kbd> kasta nästa växel · <kbd>H</kbd> hjälp · <kbd>M</kbd> ljud</div>
   </div>
 </div>
 
 <div id="overlay">
   <div class="card">
     <h1>Museispårvägen Malmköping</h1>
-    <h2>Förarplats i första person · Malmköping – Hosjö · ca 2,6 km enkelspår</h2>
-    <p>Du sitter vid förarplatsen och kör museispårvägen mellan vändslingorna i <b>Malmköping</b> och <b>Hosjö</b>, med mötesplatserna <b>Trumslagarskogen</b> och <b>Östersjön</b> längs gamla banan Stålboga–Skebokvarn.</p>
+    <h2>Förarplats & spårbyggare · Malmköping – Hosjö · ca 2,6 km enkelspår</h2>
+    <p>Du kör museispårvägen mellan <b>Malmköping</b> och <b>Hosjö</b> på ett spårnätverk med riktiga <b>växlar</b>. Standardbanan har mötesplatserna <b>Trumslagarskogen</b> och <b>Östersjön</b> – men du kan också <b>bygga egna spår</b>: klicka på <b>🔧 Bygg spår</b> och rita kurvor, sidospår och nya hållplatser.</p>
     <table>
       <tr><td>Strömbrytare 1–4</td><td>Seriekopplade motorer – <b>max 25 km/h</b></td></tr>
       <tr><td>Strömbrytare 5–9</td><td>Parallellkopplade – <b>max 60 km/h</b>, läge 9 är full fart</td></tr>
-      <tr><td>Broms B1–B5</td><td><b>Alla elektriska</b> (motorn bromsar) – B1 är svag, B5 kraftigast</td></tr>
-      <tr><td>Handbroms</td><td>Spärrhjul – vinda upp med <kbd>X</kbd> eller dra i hjulet, <b>låser vagnen</b></td></tr>
+      <tr><td>Broms B1–B5</td><td><b>Alla elektriska</b> – B1 är svag, B5 kraftigast</td></tr>
+      <tr><td>Handbroms</td><td>Spärrhjul – vinda upp med <kbd>X</kbd>, <b>låser vagnen</b></td></tr>
+      <tr><td>Växlar</td><td>Klicka på växeln i kartvyn eller tryck <kbd>E</kbd> för att kasta nästa växel framför dig</td></tr>
     </table>
-    <p><kbd>W</kbd>/<kbd>S</kbd> vrider strömbrytaren (eller dra i handtaget) · <kbd>R</kbd> byter riktning vid stopp · <kbd>Mellanslag</kbd> öppnar dörrarna vid hållplats · <kbd>B</kbd> bell · <kbd>X</kbd>/<kbd>Z</kbd> spänner/löser handbromsen · <kbd>V</kbd> växlar mellan förarplats och kartvy.</p>
+    <p><kbd>W</kbd>/<kbd>S</kbd> strömbrytare (eller dra i handtaget) · <kbd>R</kbd> byt riktning vid stopp · <kbd>Mellanslag</kbd> dörrar · <kbd>B</kbd> bell · <kbd>V</kbd> vy · <kbd>H</kbd> hjälp.</p>
     <button class="start" id="startBtn">STIG PÅ – STARTA KÖRNING</button>
   </div>
 </div>
@@ -159,96 +201,392 @@
 <script>
 "use strict";
 
-/* ---------------- Track geometry ---------------- */
-const MAIN = [
+/* ================= Track network model ================= */
+let NET={nodes:{},edges:[],stops:[],swStates:{},spawn:null,idc:1};
+const TR={edge:null,s:0,dir:1};
+
+function getEdge(id){return NET.edges.find(e=>e.id===id);}
+function addNode(x,y){
+  const id="n"+(NET.idc++);
+  NET.nodes[id]={id,x,y,edges:[]};
+  return id;
+}
+function removeNode(id){
+  const n=NET.nodes[id];
+  if(!n)return;
+  for(const eid of [...n.edges])removeEdge(eid);
+  delete NET.nodes[id];
+}
+function edgeCtrl(e){
+  const A=NET.nodes[e.a],B=NET.nodes[e.b];
+  const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+  const dx=B.x-A.x,dy=B.y-A.y;
+  const L=Math.hypot(dx,dy)||1;
+  return {x:mx+(-dy/L)*e.bulge,y:my+(dx/L)*e.bulge};
+}
+function rebuildEdge(e){
+  const A=NET.nodes[e.a],B=NET.nodes[e.b],C=edgeCtrl(e);
+  let L=0,px=A.x,py=A.y;
+  for(let i=1;i<=24;i++){
+    const t=i/24,u=1-t;
+    const x=u*u*A.x+2*u*t*C.x+t*t*B.x,y=u*u*A.y+2*u*t*C.y+t*t*B.y;
+    L+=Math.hypot(x-px,y-py);px=x;py=y;
+  }
+  const n=Math.max(6,Math.ceil(L/2));
+  const pts=[],agg=[];
+  let acc=0;
+  for(let i=0;i<=n;i++){
+    const t=i/n,u=1-t;
+    const x=u*u*A.x+2*u*t*C.x+t*t*B.x,y=u*u*A.y+2*u*t*C.y+t*t*B.y;
+    if(i>0)acc+=Math.hypot(x-pts[i-1][0],y-pts[i-1][1]);
+    pts.push([x,y]);agg.push(acc);
+  }
+  e.pts=pts;e.agg=agg;e.len=acc;
+}
+function addEdge(a,b,bulge){
+  for(const e of NET.edges)
+    if((e.a===a&&e.b===b)||(e.a===b&&e.b===a))return e;
+  const e={id:"e"+(NET.idc++),a,b,bulge:bulge||0};
+  NET.edges.push(e);
+  NET.nodes[a].edges.push(e.id);
+  NET.nodes[b].edges.push(e.id);
+  rebuildEdge(e);
+  return e;
+}
+function removeEdge(eid){
+  const i=NET.edges.findIndex(e=>e.id===eid);
+  if(i<0)return;
+  const e=NET.edges[i];
+  for(const nid of [e.a,e.b]){
+    const n=NET.nodes[nid];
+    if(n)n.edges=n.edges.filter(x=>x!==eid);
+  }
+  NET.edges.splice(i,1);
+  NET.stops=NET.stops.filter(s=>s.edge!==eid);
+  const na=e.a,nb=e.b;
+  if(TR.edge===eid)respawnTram();
+  for(const nid of [na,nb]){
+    const n=NET.nodes[nid];
+    if(n&&n.edges.length===0)removeNode(nid);
+  }
+}
+function posOnEdge(e,s){
+  s=Math.max(0,Math.min(e.len,s));
+  const agg=e.agg;
+  let lo=0,hi=agg.length-1;
+  while(lo<hi){const mid=(lo+hi)>>1;if(agg[mid]<s)lo=mid+1;else hi=mid;}
+  const i=Math.max(1,lo);
+  const seg=agg[i]-agg[i-1]||1;
+  const t=(s-agg[i-1])/seg;
+  const p0=e.pts[i-1],p1=e.pts[i];
+  return {x:p0[0]+(p1[0]-p0[0])*t,y:p0[1]+(p1[1]-p0[1])*t,
+    ang:Math.atan2(p1[1]-p0[1],p1[0]-p0[0])};
+}
+function edgeNodeTangent(e,nodeId){
+  if(e.a===nodeId){
+    return Math.atan2(e.pts[1][1]-e.pts[0][1],e.pts[1][0]-e.pts[0][0]);
+  }
+  const n=e.pts.length;
+  return Math.atan2(e.pts[n-1][1]-e.pts[n-2][1],e.pts[n-1][0]-e.pts[n-2][0]);
+}
+function switchInfo(nodeId){
+  const n=NET.nodes[nodeId];
+  if(!n||n.edges.length!==3)return null;
+  const inc=n.edges;
+  function undiff(a,b){
+    let d=Math.abs(a-b)%Math.PI;
+    return Math.min(d,Math.PI-d);
+  }
+  let best=null,bd=1e9;
+  for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){
+    const d=undiff(edgeNodeTangent(getEdge(inc[i]),nodeId),edgeNodeTangent(getEdge(inc[j]),nodeId));
+    if(d<bd){bd=d;best=[inc[i],inc[j]];}
+  }
+  const r=inc.find(x=>!best.includes(x));
+  const dP=edgeNodeTangent(getEdge(best[0]),nodeId);
+  const dQ=edgeNodeTangent(getEdge(best[1]),nodeId);
+  const dR=edgeNodeTangent(getEdge(r),nodeId);
+  function dirDiff(a,b){
+    let d=Math.abs(a-b)%(2*Math.PI);
+    return Math.min(d,2*Math.PI-d);
+  }
+  const pointLeg=(dirDiff(dP,dR)>dirDiff(dQ,dR))?best[0]:best[1];
+  const straightLeg=(pointLeg===best[0])?best[1]:best[0];
+  return {pointLeg,straightLeg,branch:r};
+}
+function farNode(e,nodeId){return e.a===nodeId?e.b:e.a;}
+function nodeDist(a,b){const A=NET.nodes[a],B=NET.nodes[b];return Math.hypot(A.x-B.x,A.y-B.y);}
+function chooseNextEdge(nodeId,fromEdgeId){
+  const n=NET.nodes[nodeId];
+  if(!n)return null;
+  const cands=n.edges.filter(x=>x!==fromEdgeId);
+  if(cands.length===0)return null;
+  if(cands.length===1)return cands[0];
+  const si=switchInfo(nodeId);
+  if(!si)return cands[0];
+  const main=NET.swStates[nodeId]!==false;
+  const fA=farNode(getEdge(si.pointLeg),nodeId);
+  const fB=farNode(getEdge(si.straightLeg),nodeId);
+  const fR=farNode(getEdge(si.branch),nodeId);
+  const loopSide=nodeDist(fA,fR)<nodeDist(fB,fR)?si.pointLeg:si.straightLeg;
+  const farSide=loopSide===si.pointLeg?si.straightLeg:si.pointLeg;
+  if(fromEdgeId===si.branch)return farSide;
+  if(fromEdgeId===loopSide)return farSide;
+  return main?loopSide:si.branch;
+}
+function toggleSwitch(nodeId){
+  NET.swStates[nodeId]=NET.swStates[nodeId]===false;
+  toast("Växel kastad ➜ "+(NET.swStates[nodeId]===false?"sidospår":"huvudspår"));
+}
+
+/* ================= Default Malmköping layout ================= */
+const MAIN=[
   [0,2600],[2,2540],[6,2470],[12,2400],[10,2320],[16,2240],[12,2160],[18,2080],
   [14,2000],[20,1920],[16,1840],[22,1760],[18,1680],[24,1600],[20,1520],[26,1440],
   [22,1360],[28,1280],[24,1200],[30,1120],[26,1040],[32,960],[28,880],[34,800],
   [30,720],[36,640],[32,560],[38,480],[34,400],[40,320],[36,240],[42,160],[38,80],[42,10]
 ];
-function polyLen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
-const TRACK_LEN = polyLen(MAIN);
-function pathAt(d){
-  d=Math.max(0,Math.min(TRACK_LEN,d));
-  let acc=0;
-  for(let i=1;i<MAIN.length;i++){
-    const seg=Math.hypot(MAIN[i][0]-MAIN[i-1][0],MAIN[i][1]-MAIN[i-1][1]);
-    if(acc+seg>=d){
-      const t=(d-acc)/seg;
-      return {
-        x:MAIN[i-1][0]+(MAIN[i][0]-MAIN[i-1][0])*t,
-        y:MAIN[i-1][1]+(MAIN[i][1]-MAIN[i-1][1])*t,
-        ang:Math.atan2(MAIN[i][1]-MAIN[i-1][1],MAIN[i][0]-MAIN[i-1][0])
-      };
-    }
-    acc+=seg;
+function buildDefaultNet(){
+  NET={nodes:{},edges:[],stops:[],swStates:{},spawn:null,idc:1};
+  const step=2,ids=[];
+  for(let i=0;i<MAIN.length;i+=step)ids.push(addNode(MAIN[i][0],MAIN[i][1]));
+  const lastIdx=MAIN.length-1;
+  if(lastIdx%step!==0)ids.push(addNode(MAIN[lastIdx][0],MAIN[lastIdx][1]));
+  for(let i=0;i<ids.length-1;i++)addEdge(ids[i],ids[i+1],0);
+  let total=0;
+  const chainEdges=[];
+  for(let i=0;i<ids.length-1;i++){
+    const e=NET.edges.find(x=>(x.a===ids[i]&&x.b===ids[i+1])||(x.a===ids[i+1]&&x.b===ids[i]));
+    chainEdges.push(e);total+=e.len;
   }
-  const n=MAIN.length-1;
-  return {x:MAIN[n][0],y:MAIN[n][1],ang:Math.atan2(MAIN[n][1]-MAIN[n-1][1],MAIN[n][0]-MAIN[n-1][0])};
-}
-function tangentAt(d){
-  const a=pathAt(Math.max(0,d-2)),b=pathAt(Math.min(TRACK_LEN,d+2));
-  return Math.atan2(b.y-a.y,b.x-a.x);
-}
-
-const STOPS=[
-  {name:"Malmköping",    f:0.00, terminal:true},
-  {name:"Signalgränd",   f:0.115, pass:true},
-  {name:"Upplandskubben",f:0.225},
-  {name:"Trumslagarskogen",f:0.335, meet:true},
-  {name:"Malmakvarn",    f:0.47},
-  {name:"Udden",         f:0.60},
-  {name:"Östersjön",     f:0.725, meet:true},
-  {name:"Hosjö Gård",    f:0.87},
-  {name:"Hosjö",         f:1.00, terminal:true}
-];
-STOPS.forEach(s=>{s.d=s.f*TRACK_LEN;});
-const LOOPS=[{d:STOPS[3].d},{d:STOPS[6].d}];
-
-/* ---------------- Scenery ---------------- */
-const LAKES=[
-  {pts:[[-460,-40],[-260,-90],[-120,-60],[-80,60],[-140,200],[-260,340],[-420,420],[-560,360],[-600,180],[-560,20],[-520,-60]]},
-  {pts:[[-420,900],[-240,860],[-120,940],[-90,1080],[-160,1240],[-320,1330],[-480,1290],[-560,1140],[-540,980],[-480,900]]}
-];
-const ROADS=[[[120,-60],[80,300],[95,900],[70,1600],[90,2300],[60,2680]]];
-const HOUSES=(function(){
-  const arr=[];
-  for(let i=0;i<14;i++)arr.push([60+Math.random()*140,2350+Math.random()*330]);
-  for(let i=0;i<8;i++)arr.push([-160+Math.random()*90,700+Math.random()*400]);
-  for(let i=0;i<10;i++)arr.push([90+Math.random()*160,60+Math.random()*500]);
-  return arr;
-})();
-const TREES=(function(){
-  const arr=[];
-  for(let i=0;i<420;i++){
-    const x=(Math.random()*1400)-700, y=Math.random()*2800-100;
-    let nearTrack=false;
-    for(let d=0;d<=TRACK_LEN;d+=25){const p=pathAt(d);if(Math.hypot(p.x-x,p.y-y)<26){nearTrack=true;break;}}
-    let inLake=false;
-    for(const l of LAKES){
-      const cx=l.pts.reduce((s,p)=>s+p[0],0)/l.pts.length, cy=l.pts.reduce((s,p)=>s+p[1],0)/l.pts.length;
-      if(Math.hypot(cx-x,cy-y)<330)inLake=true;
+  function edgeAtDist(d){
+    let acc=0;
+    for(const e of chainEdges){
+      if(acc+e.len>=d)return {edge:e,s:d-acc};
+      acc+=e.len;
     }
-    if(!nearTrack&&!inLake)arr.push({x,y,r:5+Math.random()*7,leafy:Math.random()<.75});
+    return {edge:chainEdges[chainEdges.length-1],s:chainEdges[chainEdges.length-1].len};
   }
-  return arr;
-})();
+  function addStopAt(f,name,pass){
+    const hit=edgeAtDist(f*total);
+    NET.stops.push({id:"s"+(NET.idc++),name,edge:hit.edge.id,s:hit.s,pass:!!pass});
+  }
+  addStopAt(0.004,"Malmköping");
+  addStopAt(0.115,"Signalgränd",true);
+  addStopAt(0.225,"Upplandskubben");
+  addStopAt(0.335,"Trumslagarskogen");
+  addStopAt(0.47,"Malmakvarn");
+  addStopAt(0.60,"Udden");
+  addStopAt(0.725,"Östersjön");
+  addStopAt(0.87,"Hosjö Gård");
+  addStopAt(0.995,"Hosjö");
+  function addLoop(f){
+    const idx=Math.round(f*(ids.length-1));
+    if(idx+2>=ids.length)return;
+    const A=NET.nodes[ids[idx]],B=NET.nodes[ids[idx+2]],M=NET.nodes[ids[idx+1]];
+    const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1;
+    const L1=addNode(M.x+(-dy/L)*10,M.y+(dx/L)*10);
+    addEdge(ids[idx],L1,0);
+    addEdge(L1,ids[idx+2],0);
+  }
+  addLoop(0.335);
+  addLoop(0.725);
+  NET.spawn={edge:chainEdges[0].id,s:3,dir:1};
+  respawnTram();
+}
 
-/* ---------------- Controller model ---------------- */
+/* ================= Serialization ================= */
+function serializeNet(){
+  return JSON.stringify({
+    v:2,
+    nodes:Object.values(NET.nodes).map(n=>({id:n.id,x:+n.x.toFixed(2),y:+n.y.toFixed(2)})),
+    edges:NET.edges.map(e=>({id:e.id,a:e.a,b:e.b,bulge:+e.bulge.toFixed(2)})),
+    stops:NET.stops.map(s=>({id:s.id,name:s.name,edge:s.edge,s:+s.s.toFixed(1),pass:!!s.pass})),
+    sw:NET.swStates,
+    spawn:NET.spawn
+  });
+}
+function loadNetJSON(str){
+  const d=JSON.parse(str);
+  if(!d.nodes||!d.edges)throw new Error("Ogiltigt nät");
+  NET={nodes:{},edges:[],stops:[],swStates:d.sw||{},spawn:d.spawn||null,idc:1};
+  for(const n of d.nodes)NET.nodes[n.id]={id:n.id,x:n.x,y:n.y,edges:[]};
+  for(const e of d.edges){
+    if(!NET.nodes[e.a]||!NET.nodes[e.b])continue;
+    const ed={id:e.id,a:e.a,b:e.b,bulge:e.bulge||0};
+    NET.edges.push(ed);
+    NET.nodes[ed.a].edges.push(ed.id);
+    NET.nodes[ed.b].edges.push(ed.id);
+    rebuildEdge(ed);
+  }
+  NET.stops=(d.stops||[]).filter(s=>getEdge(s.edge));
+  let maxId=1;
+  for(const k of Object.keys(NET.nodes))maxId=Math.max(maxId,parseInt(k.slice(1))||0);
+  for(const e of NET.edges)maxId=Math.max(maxId,parseInt(e.id.slice(1))||0);
+  NET.idc=maxId+1;
+  respawnTram();
+}
+function saveLocal(){localStorage.setItem("muma-net-v2",serializeNet());toast("Layouten är sparad i webbläsaren.");}
+function loadLocal(){
+  const s=localStorage.getItem("muma-net-v2");
+  if(s){try{loadNetJSON(s);return true;}catch(err){}}
+  return false;
+}
+function respawnTram(){
+  if(!NET.spawn||!getEdge(NET.spawn.edge)){
+    if(NET.edges.length===0){TR.edge=null;return;}
+    NET.spawn={edge:NET.edges[0].id,s:1,dir:1};
+  }
+  TR.edge=NET.spawn.edge;TR.s=NET.spawn.s;TR.dir=NET.spawn.dir||1;
+  S.speed=0;S.lastStopIdx=null;
+}
+
+/* ================= Tram state & physics ================= */
 const POWER=[
   {a:0.35,max:25/3.6},{a:0.50,max:25/3.6},{a:0.70,max:25/3.6},{a:0.90,max:25/3.6},
   {a:1.05,max:60/3.6},{a:1.20,max:60/3.6},{a:1.35,max:60/3.6},{a:1.50,max:60/3.6},{a:1.65,max:60/3.6}
 ];
 const BRAKES=[0.30,0.60,1.00,1.50,2.20];
+const S={notch:0,speed:0,odometer:0,doorsOpen:false,dwell:0,
+  served:new Set(),started:false,soundOn:true,view:"cab",mode:"drive",hb:0,hbRot:0,lastStopIdx:null};
 
-const S={
-  notch:0, dir:1, speed:0, pos:0, odometer:0,
-  doorsOpen:false, dwell:0, served:new Set(), lastStopIdx:-1,
-  started:false, soundOn:true, view:"cab",
-  hb:0, hbRot:0
-};
+let lastDeadEndToast=0;
+function advance(dt){
+  if(!TR.edge)return;
+  let guard=0;
+  let s=TR.s+S.speed*dt*TR.dir;
+  while((s>getEdge(TR.edge).len||s<0)&&guard++<50){
+    const e=getEdge(TR.edge);
+    const leftover=Math.abs(s-(s>e.len?e.len:0));
+    const nodeId=s>e.len?e.b:e.a;
+    const nextId=chooseNextEdge(nodeId,e.id);
+    if(!nextId){
+      TR.s=s>e.len?e.len:0;
+      if(S.speed>0.1&&performance.now()-lastDeadEndToast>4000){
+        toast("Ändpunkten – vagnen stannar. Byt riktning (R).");
+        lastDeadEndToast=performance.now();
+      }
+      S.speed=0;
+      return;
+    }
+    const ne=getEdge(nextId);
+    TR.edge=nextId;
+    TR.dir=(ne.a===nodeId)?1:-1;
+    s=TR.dir===1?leftover:ne.len-leftover;
+  }
+  TR.s=Math.max(0,Math.min(getEdge(TR.edge).len,s));
+}
+function step(dt){
+  const v=S.speed;
+  let a=0;
+  const rolling=0.055+0.0009*v*v;
+  a-=Math.sign(v)*Math.min(rolling,Math.abs(v)/dt);
+  const held=v<0.05&&S.hb>0.08;
+  if(S.notch>0&&!held){
+    const p=POWER[S.notch-1];
+    if(v<p.max)a+=p.a*(TR.dir||1);
+  }
+  if(S.notch<0)a-=Math.sign(v)*BRAKES[-S.notch-1];
+  if(S.hb>0)a-=Math.sign(v)*S.hb*1.4;
+  S.speed+=a*dt;
+  if(S.speed<0)S.speed=0;
+  advance(dt);
+  S.odometer+=S.speed*dt;
+  if(S.dwell>0){
+    S.dwell-=dt;
+    if(S.dwell<=0){S.doorsOpen=false;toast("Dörrar stängda – klart för avgång!");}
+  }
+  checkStopArrival();
+}
+function tramWorldPos(){
+  if(!TR.edge)return {x:0,y:0,ang:0};
+  return posOnEdge(getEdge(TR.edge),TR.s);
+}
+function checkStopArrival(){
+  if(S.speed>0.05)return;
+  const p=tramWorldPos();
+  for(const st of NET.stops){
+    if(st.pass)continue;
+    const sp=posOnEdge(getEdge(st.edge),st.s);
+    if(Math.hypot(sp.x-p.x,sp.y-p.y)<18){
+      if(S.lastStopIdx!==st.id){
+        S.lastStopIdx=st.id;
+        if(!S.served.has(st.id))toast("Hållplats "+st.name+" – öppna dörrarna (Mellanslag)");
+        else toast(st.name);
+      }
+      return;
+    }
+  }
+}
+function openDoors(){
+  if(S.speed>0.1){toast("Kan inte öppna dörrarna i rörelse!");return;}
+  const p=tramWorldPos();
+  for(const st of NET.stops){
+    if(st.pass)continue;
+    const sp=posOnEdge(getEdge(st.edge),st.s);
+    if(Math.hypot(sp.x-p.x,sp.y-p.y)<18){
+      S.doorsOpen=true;S.served.add(st.id);S.dwell=4;
+      toast("Dörrar öppna – påstigning "+st.name);
+      return;
+    }
+  }
+  toast("Du är inte vid en hållplats.");
+}
+function toggleDir(){
+  if(S.speed>0.05){toast("Byt riktning endast vid stillastående vagn!");return;}
+  TR.dir*=-1;
+  S.lastStopIdx=null;
+  toast(TR.dir===1?"Riktningsvändare: FRAM":"Riktningsvändare: BAK");
+}
 
-/* ---------------- Audio ---------------- */
+/* ================= Route walk (FP + next stop) ================= */
+function fillAngs(pts){
+  for(let i=1;i<pts.length;i++){
+    pts[i].ang=Math.atan2(pts[i].y-pts[i-1].y,pts[i].x-pts[i-1].x);
+  }
+  if(pts.length>1)pts[0].ang=pts[1].ang;
+}
+function walkAhead(maxDist){
+  if(!TR.edge)return {pts:[],stopsAhead:[],deadEnd:false};
+  const p0=tramWorldPos();
+  const pts=[{x:p0.x,y:p0.y,ang:p0.ang,d:0}];
+  const stopsAhead=[];
+  let eid=TR.edge,s=TR.s,dir=TR.dir,acc=0,guard=0;
+  while(acc<maxDist&&guard++<200){
+    const e=getEdge(eid);
+    if(!e)break;
+    for(let i=0;i<e.pts.length;i++){
+      const ahead=dir===1?e.agg[i]-s:s-e.agg[i];
+      if(ahead<0)continue;
+      if(acc+ahead>maxDist)break;
+      const pt=e.pts[i];
+      const prev=pts[pts.length-1];
+      if(Math.hypot(pt[0]-prev.x,pt[1]-prev.y)>1.2){
+        pts.push({x:pt[0],y:pt[1],d:acc+ahead,ang:0});
+      }
+    }
+    for(const st of NET.stops){
+      if(st.edge!==eid)continue;
+      const ahead=dir===1?st.s-s:s-st.s;
+      if(ahead>=0&&acc+ahead<=maxDist&&!stopsAhead.find(x=>x.st===st)){
+        stopsAhead.push({st,dist:acc+ahead});
+      }
+    }
+    acc+=dir===1?e.len-s:s;
+    const nodeId=dir===1?e.b:e.a;
+    const nextId=chooseNextEdge(nodeId,e.id);
+    if(!nextId){fillAngs(pts);stopsAhead.sort((a,b)=>a.dist-b.dist);return {pts,stopsAhead,deadEnd:true};}
+    const ne=getEdge(nextId);
+    eid=nextId;
+    dir=(ne.a===nodeId)?1:-1;
+    s=dir===1?0:ne.len;
+  }
+  fillAngs(pts);
+  stopsAhead.sort((a,b)=>a.dist-b.dist);
+  return {pts,stopsAhead,deadEnd:false};
+}
+
+/* ================= Audio ================= */
 let AC=null,hum=null,humGain=null;
 function initAudio(){
   if(AC)return;
@@ -261,12 +599,12 @@ function initAudio(){
 }
 function updateAudio(){
   if(!AC||!humGain)return;
-  const target=(S.started&&S.soundOn)?((S.notch>0&&S.dir!==0)?0.035:0.012):0;
+  const target=(S.started&&S.mode==="drive"&&S.soundOn)?((S.notch>0)?0.035:0.012):0;
   humGain.gain.linearRampToValueAtTime(target,AC.currentTime+0.1);
   hum.frequency.linearRampToValueAtTime(35+S.speed*9+Math.max(0,S.notch)*6,AC.currentTime+0.1);
 }
 
-/* ---------------- DOM helpers ---------------- */
+/* ================= DOM helpers ================= */
 const cv=document.getElementById("map"),ctx=cv.getContext("2d");
 const mm=document.getElementById("minimap"),mmx=mm.getContext("2d");
 const spd=document.getElementById("speedo"),spx=spd.getContext("2d");
@@ -279,7 +617,7 @@ function toast(msg){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2600);
 }
 
-/* ---------------- Controller wheel ---------------- */
+/* ================= Controller & handbrake wheels ================= */
 const NOTCH_COUNT=15;
 function notchAngle(i){
   if(i<=9)return (-90+i*15)*Math.PI/180;
@@ -302,12 +640,7 @@ function notchFromAngle(a){
   }
   return best-5;
 }
-let ctlDrag=false;
-function setNotch(n){
-  n=Math.max(-5,Math.min(9,n));
-  if(n===S.notch)return;
-  S.notch=n;
-}
+function setNotch(n){S.notch=Math.max(-5,Math.min(9,n));}
 function drawCtlWheel(){
   const C=ctlCv.width/2,R=88;
   ctlx.clearRect(0,0,ctlCv.width,ctlCv.height);
@@ -342,31 +675,23 @@ function drawCtlWheel(){
   ctlx.fillStyle="#efe8d5";ctlx.font="700 10px Arial";ctlx.textAlign="center";
   ctlx.fillText("AV",C,C+3);
 }
-function attachWheelDrag(cnv,onAngle){
-  let dragging=false;
-  const rectOf=()=>cnv.getBoundingClientRect();
+function attachWheelDrag(cnv,handler){
+  let dragging=false,lastA=null;
   const angleOf=(e)=>{
-    const r=rectOf();
-    const cx=r.left+r.width/2,cy=r.top+r.height/2;
-    return Math.atan2(e.clientY-cy,e.clientX-cx);
+    const r=cnv.getBoundingClientRect();
+    return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2));
   };
   cnv.addEventListener("pointerdown",e=>{
-    dragging=true;cnv.setPointerCapture(e.pointerId);
-    onAngle(angleOf(e),true);e.preventDefault();
+    dragging=true;lastA=null;cnv.setPointerCapture(e.pointerId);
+    handler(angleOf(e),true);e.preventDefault();
   });
-  cnv.addEventListener("pointermove",e=>{
-    if(dragging)onAngle(angleOf(e),false);
-  });
-  cnv.addEventListener("pointerup",()=>{dragging=false;});
-  cnv.addEventListener("pointercancel",()=>{dragging=false;});
+  cnv.addEventListener("pointermove",e=>{if(dragging)handler(angleOf(e),false);});
+  cnv.addEventListener("pointerup",()=>{dragging=false;lastA=null;});
+  cnv.addEventListener("pointercancel",()=>{dragging=false;lastA=null;});
 }
-attachWheelDrag(ctlCv,(a,snap)=>{
-  setNotch(notchFromAngle(a));
-});
-
-/* ---------------- Handbrake wheel ---------------- */
+attachWheelDrag(ctlCv,a=>{setNotch(notchFromAngle(a));});
 let hbLastAngle=null;
-attachWheelDrag(hbCv,(a,snap)=>{
+attachWheelDrag(hbCv,(a)=>{
   if(hbLastAngle===null){hbLastAngle=a;return;}
   let d=a-hbLastAngle;
   while(d>Math.PI)d-=2*Math.PI;
@@ -376,13 +701,12 @@ attachWheelDrag(hbCv,(a,snap)=>{
   if(S.hb<=0&&d<0)return;
   S.hbRot+=d;
   S.hb=Math.max(0,Math.min(1,S.hbRot/(Math.PI*6)));
-  hbLastAngle=a;
   if(S.hb>=1)toast("Handbromsen är fullt påspänd!");
 });
 setInterval(()=>{hbLastAngle=null;},50);
 function hbStep(dirn){
   if(dirn>0&&S.hb<1){S.hbRot+=Math.PI/6;S.hb=Math.min(1,S.hbRot/(Math.PI*6));}
-  if(dirn<0&&S.hb>0){S.hbRot-=Math.PI/6;S.hb=Math.max(0,S.hbRot/(Math.PI*6));S.hbRot=Math.max(0,S.hbRot);}
+  if(dirn<0&&S.hb>0){S.hbRot=Math.max(0,S.hbRot-Math.PI/6);S.hb=Math.min(1,S.hbRot/(Math.PI*6));}
   if(S.hb>=1)toast("Handbromsen är fullt påspänd!");
 }
 function hbRelease(){S.hb=0;S.hbRot=0;toast("Handbromsen är lossad.");}
@@ -402,49 +726,65 @@ function drawHbWheel(){
   hbx.fillStyle="#5d6650";
   hbx.beginPath();hbx.arc(0,0,9,0,7);hbx.fill();
   hbx.restore();
-  hbx.fillStyle="#14170f";
-  hbx.beginPath();hbx.arc(C,C-0.001,3.5,0,7);hbx.fill();
 }
 
-/* ---------------- Route & info DOM ---------------- */
+/* ================= Panels ================= */
 const routeEl=document.getElementById("route");
 function buildRoute(){
   routeEl.innerHTML="";
-  STOPS.forEach((s,i)=>{
+  NET.stops.filter(s=>!s.pass).forEach(st=>{
     const el=document.createElement("div");
-    el.className="rstop"+(s.terminal?" terminal":"");
-    el.id="rs"+i;
-    el.innerHTML=`<span class="dot"></span><span>${s.name}${s.meet?" (mötesplats)":""}</span><span class="arrow" id="ra${i}"></span>`;
+    el.className="rstop";el.id="rs-"+st.id;
+    el.innerHTML=`<span class="dot"></span><span>${st.name}</span><span class="arrow" id="ra-${st.id}"></span>`;
     routeEl.appendChild(el);
   });
 }
-function nextStopIndex(){
-  if(S.dir===1){
-    for(let i=0;i<STOPS.length;i++)
-      if(!STOPS[i].pass&&i!==S.lastStopIdx&&STOPS[i].d>S.pos-1)return i;
-    return STOPS.length-1;
-  }else{
-    for(let i=STOPS.length-1;i>=0;i--)
-      if(!STOPS[i].pass&&i!==S.lastStopIdx&&STOPS[i].d<S.pos+1)return i;
-    return 0;
+let walkCache=null,walkCacheT=0;
+function getWalk(){
+  const now=performance.now();
+  if(!walkCache||now-walkCacheT>300){
+    walkCache=walkAhead(700);walkCacheT=now;
   }
+  return walkCache;
 }
 function refreshRoute(){
-  const nextIdx=nextStopIndex();
-  STOPS.forEach((s,i)=>{
-    const el=document.getElementById("rs"+i), ar=document.getElementById("ra"+i);
-    el.classList.toggle("done",S.served.has(i));
-    el.classList.toggle("next",i===nextIdx);
-    ar.textContent=i===nextIdx?"▶":"";
+  const w=getWalk();
+  const nextSt=w.stopsAhead.find(x=>!x.st.pass);
+  for(const el of routeEl.children)el.classList.remove("next");
+  if(nextSt){
+    const el=document.getElementById("rs-"+nextSt.st.id);
+    const ar=document.getElementById("ra-"+nextSt.st.id);
+    if(el){el.classList.add("next");if(ar)ar.textContent="▶";}
+  }
+  NET.stops.forEach(st=>{
+    const el=document.getElementById("rs-"+st.id);
+    if(el)el.classList.toggle("done",S.served.has(st.id));
   });
 }
+function findNearestFacingSwitch(maxDist){
+  const w=walkAhead(maxDist);
+  let best=null;
+  for(const nid of Object.keys(NET.nodes)){
+    if(NET.nodes[nid].edges.length!==3)continue;
+    for(let i=1;i<w.pts.length;i++){
+      const d=Math.hypot(NET.nodes[nid].x-w.pts[i].x,NET.nodes[nid].y-w.pts[i].y);
+      if(d<15&&(!best||w.pts[i].d<best.dist)){
+        best={nodeId:nid,dist:w.pts[i].d};
+      }
+      if(best)break;
+    }
+  }
+  return best;
+}
 function refreshInfo(){
-  const ni=nextStopIndex(),ns=STOPS[ni];
-  document.getElementById("nextStop").textContent="Nästa: "+ns.name;
-  const dist=Math.abs(ns.d-S.pos);
-  document.getElementById("distNext").textContent=dist<1000?Math.round(dist)+" m":(dist/1000).toFixed(2)+" km";
-  document.getElementById("dirLbl").textContent=S.dir===1?"FRAM (→ Hosjö)":"BAK (→ Malmköping)";
-  document.getElementById("served").textContent=S.served.size+" / "+STOPS.filter(s=>!s.pass).length;
+  const w=getWalk();
+  const nextSt=w.stopsAhead.find(x=>!x.st.pass);
+  document.getElementById("nextStop").textContent="Nästa: "+(nextSt?nextSt.st.name:"—");
+  document.getElementById("distNext").textContent=nextSt?Math.round(nextSt.dist)+" m":"—";
+  document.getElementById("dirLbl").textContent=TR.dir===1?"FRAM":"BAK";
+  const near=findNearestFacingSwitch(200);
+  document.getElementById("swAhead").textContent=near?Math.round(near.dist)+" m":"—";
+  document.getElementById("served").textContent=S.served.size+" / "+NET.stops.filter(s=>!s.pass).length;
   document.getElementById("odometer").textContent=Math.round(S.odometer)+" m";
   const nl=document.getElementById("notchLbl");
   if(S.notch>0){nl.textContent="FART LÄGE "+S.notch;nl.className="notchtxt pwr";}
@@ -453,81 +793,46 @@ function refreshInfo(){
   const wb=document.getElementById("warnBox");
   if(S.hb>0.05&&S.notch>0)wb.textContent="⚠ Handbromsen är påspänd!";
   else if(S.hb>0.05)wb.textContent="Handbroms "+Math.round(S.hb*100)+" %";
-  else if(S.pos<3||S.pos>TRACK_LEN-3)wb.textContent=S.dir===1?"Vändslinga Hosjö – byt riktning (R)":"Vändslinga Malmköping – byt riktning (R)";
+  else if(w.deadEnd&&S.speed<0.5)wb.textContent="Ändpunkten – byt riktning (R)";
   else if(S.dwell>0)wb.textContent="Påstigning pågår…";
   else wb.textContent="";
 }
 
-/* ---------------- Physics ---------------- */
-function step(dt){
-  const v=S.speed;
-  let a=0;
-  const rolling=0.055+0.0009*v*v;
-  a-=Math.sign(v)*Math.min(rolling,Math.abs(v)/dt);
-
-  const held=S.speed<0.05&&S.hb>0.08;
-  if(S.dir!==0&&S.notch>0&&!held){
-    const p=POWER[S.notch-1];
-    if(v<p.max)a+=p.a*S.dir;
-  }
-  if(S.notch<0)a-=Math.sign(v)*BRAKES[-S.notch-1];
-  if(S.hb>0)a-=Math.sign(v)*S.hb*1.4;
-
-  S.speed+=a*dt;
-  if(S.speed<0)S.speed=0;
-  if(S.speed>60/3.6)S.speed=60/3.6;
-  if(held&&S.speed<0.05)S.speed=0;
-
-  const d=S.speed*dt*S.dir;
-  S.pos+=d;S.odometer+=Math.abs(d);
-  if(S.pos<0){S.pos=0;S.speed=0;}
-  if(S.pos>TRACK_LEN){S.pos=TRACK_LEN;S.speed=0;}
-
-  if(S.dwell>0){
-    S.dwell-=dt;
-    if(S.dwell<=0){S.doorsOpen=false;toast("Dörrar stängda – klart för avgång!");}
-  }
-  checkStopArrival();
-}
-function checkStopArrival(){
-  const ni=nextStopIndex(),ns=STOPS[ni];
-  const dist=Math.abs(ns.d-S.pos);
-  if(dist<18&&S.speed===0&&S.lastStopIdx!==ni){
-    S.lastStopIdx=ni;
-    if(ns.pass){toast("Signalgränd – trafikplats (ingen hållplats)");return;}
-    if(!S.served.has(ni))toast("Hållplats "+ns.name+" – öppna dörrarna (Mellanslag)");
-    else toast(ns.name);
-  }
-}
-function openDoors(){
-  if(S.speed>0.1){toast("Kan inte öppna dörrarna i rörelse!");return;}
-  const ni=nextStopIndex();
-  if(Math.abs(STOPS[ni].d-S.pos)>=18){toast("Du är inte vid en hållplats.");return;}
-  if(STOPS[ni].pass){toast("Signalgränd är ingen hållplats.");return;}
-  S.doorsOpen=true;S.served.add(ni);S.dwell=4;
-  toast("Dörrar öppna – påstigning "+STOPS[ni].name);
-}
-function toggleDir(){
-  if(S.speed>0.05){toast("Byt riktning endast vid stillastående vagn!");return;}
-  S.dir*=-1;S.lastStopIdx=-1;
-  toast(S.dir===1?"Riktningsvändare: FRAM mot Hosjö":"Riktningsvändare: BAK mot Malmköping");
-}
-
-/* ---------------- First-person rendering ---------------- */
+/* ================= Rendering: camera & projection ================= */
 function resize(){cv.width=innerWidth;cv.height=innerHeight;}
 addEventListener("resize",resize);resize();
-
-const CAM_H=2.6, HORIZON=0.38;
-function project(fwd,lat,z,F,hzY){
+const CAM_H=2.6,HORIZON=0.38;
+let cam={x:0,y:2200,zoom:1.1};
+function projectFP(fwd,lat,z,F,hzY){
   const sc=F/fwd;
-  return [cv.width/2+lat*sc, hzY+(CAM_H-z)*sc, sc];
+  return [cv.width/2+lat*sc,hzY+(CAM_H-z)*sc,sc];
 }
 function relPoint(wx,wy,cx,cy,yaw){
   const dx=wx-cx,dy=wy-cy;
-  const f=Math.cos(yaw)*dx+Math.sin(yaw)*dy;
-  const l=-Math.sin(yaw)*dx-Math.cos(yaw)*dy;
-  return [f,l];
+  return [Math.cos(yaw)*dx+Math.sin(yaw)*dy,-Math.sin(yaw)*dx-Math.cos(yaw)*dy];
 }
+const LAKES=[
+  {pts:[[-460,-40],[-260,-90],[-120,-60],[-80,60],[-140,200],[-260,340],[-420,420],[-560,360],[-600,180],[-560,20],[-520,-60]]},
+  {pts:[[-420,900],[-240,860],[-120,940],[-90,1080],[-160,1240],[-320,1330],[-480,1290],[-560,1140],[-540,980],[-480,900]]}
+];
+const ROADS=[[[120,-60],[80,300],[95,900],[70,1600],[90,2300],[60,2680]]];
+const HOUSES=(function(){
+  const arr=[];
+  for(let i=0;i<14;i++)arr.push([60+Math.random()*140,2350+Math.random()*330]);
+  for(let i=0;i<8;i++)arr.push([-160+Math.random()*90,700+Math.random()*400]);
+  for(let i=0;i<10;i++)arr.push([90+Math.random()*160,60+Math.random()*500]);
+  return arr;
+})();
+const TREES=(function(){
+  const arr=[];
+  for(let i=0;i<420;i++){
+    const x=(Math.random()*1400)-700,y=Math.random()*2800-100;
+    arr.push({x,y,r:5+Math.random()*7,leafy:Math.random()<.75});
+  }
+  return arr;
+})();
+
+/* ================= First-person rendering ================= */
 function drawSkyGround(hzY){
   const sky=ctx.createLinearGradient(0,0,0,hzY);
   sky.addColorStop(0,"#a8c4dc");sky.addColorStop(1,"#d8e4ea");
@@ -539,19 +844,18 @@ function drawFPLakes(cx,cy,yaw,F,hzY){
   for(const l of LAKES){
     const cxf=l.pts.reduce((s,p)=>s+p[0],0)/l.pts.length;
     const cyf=l.pts.reduce((s,p)=>s+p[1],0)/l.pts.length;
-    const [cf]=relPoint(cxf,cyf,cx,cy,yaw);
-    if(cf<8||cf>700)continue;
+    const cfp=relPoint(cxf,cyf,cx,cy,yaw);
+    if(cfp[0]<8||cfp[0]>700)continue;
     ctx.beginPath();
     let started=false;
     for(const p of l.pts){
-      const [f,la]=relPoint(p[0],p[1],cx,cy,yaw);
-      const fd=Math.max(f,2);
-      const [sx,sy]=project(fd,la*fd/f,0,F,hzY);
+      const rl=relPoint(p[0],p[1],cx,cy,yaw);
+      const fd=Math.max(rl[0],2);
+      const [sx,sy]=projectFP(fd,rl[1]*fd/rl[0],0,F,hzY);
       started?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
       started=true;
     }
-    ctx.closePath();
-    ctx.fillStyle="#5d84a8";ctx.fill();
+    ctx.closePath();ctx.fillStyle="#5d84a8";ctx.fill();
   }
 }
 function drawFPRoads(cx,cy,yaw,F,hzY){
@@ -560,132 +864,124 @@ function drawFPRoads(cx,cy,yaw,F,hzY){
     ctx.beginPath();
     let started=false;
     for(const p of r){
-      const [f,la]=relPoint(p[0],p[1],cx,cy,yaw);
-      if(f<4){started=false;continue;}
-      const [sx,sy]=project(f,la,0,F,hzY);
+      const rl=relPoint(p[0],p[1],cx,cy,yaw);
+      if(rl[0]<4){started=false;continue;}
+      const [sx,sy]=projectFP(rl[0],rl[1],0,F,hzY);
       started?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
       started=true;
     }
     ctx.stroke();
   }
 }
-function drawFPTrack(cx,cy,yaw,F,hzY,dirSign){
-  const samples=[];
-  for(let d=3;d<60;d+=2)samples.push(d);
-  for(let d=60;d<160;d+=5)samples.push(d);
-  for(let d=160;d<420;d+=12)samples.push(d);
-
-  const pts=[];
-  for(const d of samples){
-    const wd=S.pos+d*dirSign;
-    const p=pathAt(wd);
-    const t=tangentAt(wd);
-    const rel=relPoint(p.x,p.y,cx,cy,yaw);
-    if(rel[0]<2.5)continue;
-    const nx=-Math.sin(t),ny=Math.cos(t);
-    const fx=Math.cos(yaw)*nx+Math.sin(yaw)*ny;
-    const fl=-Math.sin(yaw)*nx-Math.cos(yaw)*ny;
-    pts.push({f:rel[0],l:rel[1],fl,fx,d});
+function drawFPPath(pts,cx,cy,yaw,F,hzY){
+  const proj=[];
+  for(const p of pts){
+    const rl=relPoint(p.x,p.y,cx,cy,yaw);
+    if(rl[0]<2.5)continue;
+    proj.push({f:rl[0],lat:rl[1],sc:F/rl[0],d:p.d});
   }
-  if(pts.length<2)return;
-
+  if(proj.length<2)return;
   ctx.beginPath();
-  pts.forEach((p,i)=>{
-    const [sx,sy]=project(p.f,p.l-2.4,0,F,hzY);
+  proj.forEach((p,i)=>{
+    const sx=cv.width/2+(p.lat-2.4)*p.sc;
+    const sy=hzY+CAM_H*p.sc;
     i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
   });
-  for(let i=pts.length-1;i>=0;i--){
-    const [sx,sy]=project(pts[i].f,pts[i].l+2.4,0,F,hzY);
-    ctx.lineTo(sx,sy);
+  for(let i=proj.length-1;i>=0;i--){
+    const p=proj[i];
+    ctx.lineTo(cv.width/2+(p.lat+2.4)*p.sc,hzY+CAM_H*p.sc);
   }
   ctx.closePath();
   ctx.fillStyle="#6b6353";ctx.fill();
-
   ctx.strokeStyle="#4a4436";ctx.lineWidth=1;
-  for(const p of pts){
+  for(const p of proj){
     if(p.d>90)continue;
-    const [x1,y1]=project(p.f,p.l-1.25,0,F,hzY);
-    const [x2,y2]=project(p.f,p.l+1.25,0,F,hzY);
-    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cv.width/2+(p.lat-1.25)*p.sc,hzY+CAM_H*p.sc);
+    ctx.lineTo(cv.width/2+(p.lat+1.25)*p.sc,hzY+CAM_H*p.sc);
+    ctx.stroke();
   }
-
   for(const side of [-0.75,0.75]){
     ctx.beginPath();
     let started=false;
-    for(const p of pts){
-      const lat=p.l+side*p.fl*0+side;
-      const [sx,sy]=project(p.f,lat,0.15,F,hzY);
+    for(const p of proj){
+      const sx=cv.width/2+(p.lat+side)*p.sc;
+      const sy=hzY+(CAM_H-0.15)*p.sc;
       started?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
       started=true;
     }
     ctx.strokeStyle="#dcd6c2";ctx.lineWidth=2.2;ctx.stroke();
   }
-
   ctx.beginPath();
-  let wstarted=false;
-  for(const p of pts){
-    const [sx,sy]=project(p.f,p.l,5.4,F,hzY);
-    wstarted?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
-    wstarted=true;
+  let wst=false;
+  for(const p of proj){
+    const sx=cv.width/2+p.lat*p.sc;
+    const sy=hzY+(CAM_H-5.4)*p.sc;
+    wst?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
+    wst=true;
   }
   ctx.strokeStyle="rgba(30,30,30,.55)";ctx.lineWidth=1;ctx.stroke();
-
-  for(let d=20;d<420;d+=45){
-    const wd=S.pos+d*dirSign;
-    const p=pathAt(wd),t=tangentAt(wd);
-    const rel=relPoint(p.x,p.y,cx,cy,yaw);
-    if(rel[0]<4)continue;
-    const nx=-Math.sin(t),ny=Math.cos(t);
+}
+function drawFPPoles(pts,cx,cy,yaw,F,hzY){
+  let lastPoleD=-100;
+  for(const p of pts){
+    if(p.d-lastPoleD<45||p.d<15)continue;
+    lastPoleD=p.d;
+    const rl=relPoint(p.x,p.y,cx,cy,yaw);
+    if(rl[0]<4)continue;
+    const nx=-Math.sin(p.ang),ny=Math.cos(p.ang);
     const fx=Math.cos(yaw)*nx+Math.sin(yaw)*ny;
     const fl=-Math.sin(yaw)*nx-Math.cos(yaw)*ny;
-    const plat=rel[1]+4*(fx*Math.abs(fx)+fl*Math.abs(fl)>0?1:-1)*0;
-    const plat2=rel[1]+4*((fx*Math.sign(fx)+fl*Math.sign(fl))>0?1:-1);
-    const [bx,by]=project(rel[0],plat2,0,F,hzY);
-    const [tx,ty]=project(rel[0],plat2,6.2,F,hzY);
-    ctx.strokeStyle="#4a3b2c";ctx.lineWidth=Math.max(1,60/rel[0]);
+    const side=(fx*Math.sign(fx)+fl*Math.sign(fl))>0?1:-1;
+    const [bx,by]=projectFP(rl[0],rl[1]+4*side,0,F,hzY);
+    const [tx,ty]=projectFP(rl[0],rl[1]+4*side,6.2,F,hzY);
+    ctx.strokeStyle="#4a3b2c";ctx.lineWidth=Math.max(1,50/rl[0]);
     ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(tx,ty);ctx.stroke();
-    const [mx1,my1]=project(rel[0],plat2,5.9,F,hzY);
-    const [mx2,my2]=project(rel[0],0,5.6,F,hzY);
-    ctx.beginPath();ctx.moveTo(mx1,my1);ctx.lineTo(mx2,my2);ctx.stroke();
   }
 }
-function drawFPStops(cx,cy,yaw,F,hzY,dirSign){
-  const ni=nextStopIndex();
-  for(const st of STOPS){
-    const rel=relPoint(pathAt(st.d).x,pathAt(st.d).y,cx,cy,yaw);
-    if(rel[0]<5||rel[0]>220)continue;
-    const [bx,by]=project(rel[0],rel[1]+3.4,0,F,hzY);
-    const [tx,ty]=project(rel[0],rel[1]+3.4,2.7,F,hzY);
-    ctx.strokeStyle="#3a3226";ctx.lineWidth=Math.max(1.5,40/rel[0]);
+function drawFPStops(cx,cy,yaw,F,hzY){
+  const w=getWalk();
+  const nextSt=w.stopsAhead.find(x=>!x.st.pass);
+  for(const st of NET.stops){
+    const e=getEdge(st.edge);
+    if(!e)continue;
+    const sp=posOnEdge(e,st.s);
+    const rl=relPoint(sp.x,sp.y,cx,cy,yaw);
+    if(rl[0]<5||rl[0]>220)continue;
+    const pp=posOnEdge(e,Math.min(e.len,st.s+2));
+    const nx=-Math.sin(pp.ang),ny=Math.cos(pp.ang);
+    const fx=Math.cos(yaw)*nx+Math.sin(yaw)*ny;
+    const fl=-Math.sin(yaw)*nx-Math.cos(yaw)*ny;
+    const side=((fx+fl)>=0?1:-1);
+    const [bx,by]=projectFP(rl[0],rl[1]+3.4*side,0,F,hzY);
+    const [tx,ty]=projectFP(rl[0],rl[1]+3.4*side,2.7,F,hzY);
+    ctx.strokeStyle="#3a3226";ctx.lineWidth=Math.max(1.5,40/rl[0]);
     ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(tx,ty);ctx.stroke();
-    const [sx1,sy1]=project(rel[0],rel[1]+2.9,2.7,F,hzY);
-    const [sx2,sy2]=project(rel[0],rel[1]+4.4,2.7,F,hzY);
-    ctx.fillStyle=st.d===STOPS[ni].d?"#e0a832":"#efe8d5";
-    ctx.beginPath();
-    ctx.moveTo(sx1,sy1);ctx.lineTo(sx2,sy2);
-    ctx.lineTo(sx2,sy2-14*40/rel[0]*0.35);ctx.lineTo(sx1,sy1-14*40/rel[0]*0.35);
-    ctx.closePath();ctx.fill();
+    const sh=16*36/rl[0];
+    ctx.fillStyle=(nextSt&&nextSt.st.id===st.id)?"#e0a832":"#efe8d5";
+    ctx.fillRect((bx+tx)/2-sh*0.9,ty-sh,sh*1.8,sh);
     ctx.fillStyle="#1a1e15";
-    ctx.font=`700 ${Math.max(9,110/rel[0])}px 'Segoe UI',Arial`;
+    ctx.font=`700 ${Math.max(8,90/rl[0])}px 'Segoe UI',Arial`;
     ctx.textAlign="center";
-    ctx.fillText(st.name,(sx1+sx2)/2,(sy1+sy2)/2-Math.max(2,30/rel[0]));
+    ctx.fillText(st.name,(bx+tx)/2,ty-sh*0.35);
   }
 }
 function drawFPSprites(cx,cy,yaw,F,hzY){
   const items=[];
   for(const t of TREES){
-    const rel=relPoint(t.x,t.y,cx,cy,yaw);
-    if(rel[0]<6||rel[0]>400)continue;
-    items.push({f:rel[0],l:rel[1],kind:"tree",r:t.r,leafy:t.leafy});
+    const rl=relPoint(t.x,t.y,cx,cy,yaw);
+    if(rl[0]<6||rl[0]>400)continue;
+    items.push({f:rl[0],l:rl[1],kind:"tree",r:t.r,leafy:t.leafy});
   }
   for(const h of HOUSES){
-    const rel=relPoint(h[0],h[1],cx,cy,yaw);
-    if(rel[0]<6||rel[0]>400)continue;
-    items.push({f:rel[0],l:rel[1],kind:"house"});
+    const rl=relPoint(h[0],h[1],cx,cy,yaw);
+    if(rl[0]<6||rl[0]>400)continue;
+    items.push({f:rl[0],l:rl[1],kind:"house"});
   }
   items.sort((a,b)=>b.f-a.f);
   for(const it of items){
-    const [sx,sy,sc]=project(it.f,it.l,0,F,hzY);
+    const pr=projectFP(it.f,it.l,0,F,hzY);
+    const sx=pr[0],sy=pr[1],sc=pr[2];
     if(sx<-100||sx>cv.width+100)continue;
     if(it.kind==="tree"){
       const r=it.r*sc*1.4;
@@ -704,8 +1000,7 @@ function drawFPSprites(cx,cy,yaw,F,hzY){
 }
 function drawCabFrame(){
   const W=cv.width,H=cv.height;
-  ctx.fillStyle="#242a1c";
-  ctx.fillRect(0,0,W,H*0.085);
+  ctx.fillStyle="#242a1c";ctx.fillRect(0,0,W,H*0.085);
   ctx.fillStyle="#2f3626";
   ctx.beginPath();
   ctx.moveTo(0,0);ctx.lineTo(W*0.075,0);ctx.lineTo(W*0.11,H*0.085);ctx.lineTo(0,H*0.085);
@@ -717,133 +1012,153 @@ function drawCabFrame(){
   dash.addColorStop(0,"#3a4130");dash.addColorStop(0.12,"#2a3024");dash.addColorStop(1,"#1a1e15");
   ctx.fillStyle=dash;
   ctx.beginPath();
-  ctx.moveTo(0,H);
-  ctx.lineTo(0,H*0.72);
+  ctx.moveTo(0,H);ctx.lineTo(0,H*0.72);
   ctx.quadraticCurveTo(W*0.5,H*0.63,W,H*0.72);
-  ctx.lineTo(W,H);
-  ctx.closePath();ctx.fill();
-  ctx.fillStyle="rgba(200,210,220,.05)";
-  ctx.fillRect(W*0.11,H*0.085,W*0.78,H*0.55);
+  ctx.lineTo(W,H);ctx.closePath();ctx.fill();
 }
 
-/* ---------------- Map (top-down) rendering ---------------- */
-function W2S(x,y,cam){return [cv.width/2+(x-cam.x)*cam.zoom, cv.height/2+(y-cam.y)*cam.zoom];}
-function passingLoopPts(centerD,offset){
-  const pts=[];
-  for(let d=centerD-55;d<=centerD+55;d+=5){
-    const dd=Math.max(0,Math.min(TRACK_LEN,d));
-    const p=pathAt(dd),t=tangentAt(dd);
-    const nx=-Math.sin(t),ny=Math.cos(t);
-    const off=offset*(1-Math.min(1,Math.abs(d-centerD)/55*2.2));
-    pts.push([p.x+nx*off,p.y+ny*off]);
+/* ================= Map rendering ================= */
+function W2S(x,y){return [cv.width/2+(x-cam.x)*cam.zoom,cv.height/2+(y-cam.y)*cam.zoom];}
+function drawMapEdges(){
+  for(const e of NET.edges){
+    if(e.pts.length<2)continue;
+    const off=(m)=>{
+      ctx.beginPath();
+      for(let i=0;i<e.pts.length;i++){
+        const p=e.pts[i];
+        const ang=(i<e.pts.length-1)?Math.atan2(e.pts[i+1][1]-p[1],e.pts[i+1][0]-p[0]):Math.atan2(p[1]-e.pts[i-1][1],p[0]-e.pts[i-1][0]);
+        const nx=-Math.sin(ang)*m,ny=Math.cos(ang)*m;
+        const s=W2S(p[0]+nx,p[1]+ny);
+        i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);
+      }
+    };
+    off(2.4);ctx.strokeStyle="#5b5343";ctx.lineWidth=Math.max(2,4.8*cam.zoom*0.5);ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
+    off(0);ctx.strokeStyle="#3d382c";ctx.lineWidth=Math.max(1.2,2*cam.zoom*0.5);ctx.stroke();
+    off(-0.75);ctx.strokeStyle="#d8d2be";ctx.lineWidth=1;ctx.stroke();
+    off(0.75);ctx.stroke();
   }
-  return pts;
 }
-function drawTrackPathGen(p2d,width,ballast,cam){
-  ctx.beginPath();
-  p2d.forEach((p,i)=>{const s=W2S(p[0],p[1],cam);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
-  if(ballast){ctx.strokeStyle="#5b5343";ctx.lineWidth=width*3.2;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();}
-  ctx.strokeStyle="#3d382c";ctx.lineWidth=width*1.9;ctx.stroke();
-  ctx.strokeStyle="#c8c2ae";ctx.lineWidth=width*0.55;ctx.stroke();
-}
-let cam={x:0,y:2200,zoom:1.6};
-function drawMapView(){
-  ctx.fillStyle="#7f9260";ctx.fillRect(0,0,cv.width,cv.height);
-  const wp=pathAt(S.pos);
-  cam.x+=(wp.x-cam.x)*0.08;cam.y+=(wp.y-cam.y)*0.08;
-  const targetZoom=S.speed>10?0.9:1.6;
-  cam.zoom+=(targetZoom-cam.zoom)*0.05;
-  for(const l of LAKES){
-    ctx.beginPath();
-    l.pts.forEach((p,i)=>{const s=W2S(p[0],p[1],cam);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
-    ctx.closePath();ctx.fillStyle="#5d84a8";ctx.fill();
-  }
-  ctx.strokeStyle="#d8d2be";ctx.lineWidth=2;ctx.setLineDash([8,8]);
-  for(const r of ROADS){
-    ctx.beginPath();
-    r.forEach((p,i)=>{const s=W2S(p[0],p[1],cam);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
-    ctx.stroke();
-  }
-  ctx.setLineDash([]);
-  for(const t of TREES){
-    const s=W2S(t.x,t.y,cam);
-    if(s[0]<-40||s[0]>cv.width+40||s[1]<-40||s[1]>cv.height+40)continue;
-    ctx.fillStyle=t.leafy?"#42532f":"#4d5c38";
-    ctx.beginPath();ctx.arc(s[0],s[1],t.r*cam.zoom*0.5,0,7);ctx.fill();
-  }
-  for(const h of HOUSES){
-    const s=W2S(h[0],h[1],cam);
-    ctx.fillStyle="#8a5a44";
-    ctx.fillRect(s[0],s[1],16*cam.zoom*0.6,11*cam.zoom*0.6);
-  }
-  drawTrackPathGen(MAIN,Math.max(1.2,2.2*cam.zoom*0.55),true,cam);
-  for(const lp of LOOPS)drawTrackPathGen(passingLoopPts(lp.d,7),Math.max(1,1.8*cam.zoom*0.55),true,cam);
-  for(const e of [{cx:42,cy:-45},{cx:0,cy:2645}]){
-    ctx.beginPath();ctx.arc(...W2S(e.cx,e.cy,cam),32*cam.zoom,0,7);
-    ctx.strokeStyle="#3d382c";ctx.lineWidth=Math.max(1.5,2.6*cam.zoom*0.55);ctx.stroke();
-    ctx.beginPath();ctx.arc(...W2S(e.cx,e.cy,cam),32*cam.zoom,0,7);
-    ctx.strokeStyle="#c8c2ae";ctx.lineWidth=1;ctx.stroke();
-  }
+function drawSwitches(){
   ctx.textAlign="center";
-  STOPS.forEach((s,i)=>{
-    const p=pathAt(s.d),sp=W2S(p.x,p.y,cam);
-    if(sp[0]<-80||sp[0]>cv.width+80||sp[1]<-80||sp[1]>cv.height+80)return;
-    ctx.fillStyle="#efe8d5";
-    ctx.fillRect(sp[0]-14*cam.zoom*0.55,sp[1]-3,28*cam.zoom*0.55,6);
+  for(const nid of Object.keys(NET.nodes)){
+    const si=switchInfo(nid);
+    if(!si)continue;
+    const n=NET.nodes[nid];
+    const main=NET.swStates[nid]!==false;
+    const selId=main?si.straightLeg:si.branch;
+    const othId=main?si.branch:si.straightLeg;
+    const pairs=[[selId,"#5d8a4e"],[othId,"#b8433a"]];
+    for(const pr of pairs){
+      const e=getEdge(pr[0]);
+      if(!e)continue;
+      const fromA=e.a===nid;
+      const i0=fromA?0:e.pts.length-1;
+      const i1=fromA?Math.min(e.pts.length-1,6):Math.max(0,e.pts.length-7);
+      const p0=e.pts[i0],p1=e.pts[i1];
+      const s0=W2S(p0[0],p0[1]),s1=W2S(p1[0],p1[1]);
+      ctx.strokeStyle=pr[1];ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(s0[0],s0[1]);ctx.lineTo(s1[0],s1[1]);ctx.stroke();
+    }
+    const s=W2S(n.x,n.y);
+    ctx.fillStyle=main?"#5d8a4e":"#b8433a";
+    ctx.beginPath();ctx.arc(s[0],s[1],5,0,7);ctx.fill();
+    ctx.strokeStyle="#efe8d5";ctx.lineWidth=1.5;ctx.stroke();
+    if(cam.zoom>0.5){
+      ctx.fillStyle="#fdf9ec";ctx.font="700 10px Arial";
+      ctx.fillText("växel",s[0],s[1]-10);
+    }
+  }
+}
+function drawStopsMap(){
+  ctx.textAlign="center";
+  const w=getWalk();
+  const nextSt=w.stopsAhead.find(x=>!x.st.pass);
+  for(const st of NET.stops){
+    const e=getEdge(st.edge);
+    if(!e)continue;
+    const p=posOnEdge(e,st.s);
+    const s=W2S(p.x,p.y);
+    if(s[0]<-80||s[0]>cv.width+80||s[1]<-80||s[1]>cv.height+80)continue;
+    ctx.fillStyle=st.pass?"#9aa286":(S.served.has(st.id)?"#5d8a4e":(nextSt&&nextSt.st.id===st.id?"#e0a832":"#efe8d5"));
+    ctx.fillRect(s[0]-16*cam.zoom*0.5,s[1]-2.5,32*cam.zoom*0.5,5);
     ctx.fillStyle="#1a1e15";
-    ctx.beginPath();ctx.arc(sp[0],sp[1],4.5,0,7);ctx.fill();
-    ctx.strokeStyle=i===nextStopIndex()?"#e0a832":"#efe8d5";ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(sp[0],sp[1],7,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(s[0],s[1],4,0,7);ctx.fill();
+    ctx.strokeStyle="#efe8d5";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(s[0],s[1],6.5,0,7);ctx.stroke();
     ctx.fillStyle="#fdf9ec";
-    ctx.font="700 13px 'Segoe UI',Arial";
+    ctx.font="700 12px 'Segoe UI',Arial";
     ctx.strokeStyle="rgba(20,24,14,.8)";ctx.lineWidth=3;
-    const label=s.name+(s.terminal?" (vändslinga)":s.meet?" (mötesplats)":"");
-    ctx.strokeText(label,sp[0],sp[1]-14);
-    ctx.fillText(label,sp[0],sp[1]-14);
-  });
-  const p2=pathAt(S.pos),t2=tangentAt(S.pos),ang=p2.ang+(S.dir===1?Math.PI/2:-Math.PI/2);
-  const sc=Math.max(0.55,cam.zoom*0.6);
+    ctx.strokeText(st.name,s[0],s[1]-12);
+    ctx.fillText(st.name,s[0],s[1]-12);
+  }
+}
+function drawTramMap(){
+  if(!TR.edge)return;
+  const p=tramWorldPos();
+  const s=W2S(p.x,p.y);
+  const ang=p.ang+(TR.dir===1?Math.PI/2:-Math.PI/2);
+  const sc=Math.max(0.5,cam.zoom*0.6);
   ctx.save();
-  ctx.translate(...W2S(p2.x,p2.y,cam));
-  ctx.rotate(ang);
+  ctx.translate(s[0],s[1]);ctx.rotate(ang);
   ctx.fillStyle=S.dwell>0?"#e0a832":"#8a2f28";
   ctx.strokeStyle="#1a1e15";ctx.lineWidth=1.5;
-  ctx.beginPath();
-  ctx.roundRect(-9*sc,-34*sc,18*sc,68*sc,4*sc);
-  ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(-9*sc,-34*sc,18*sc,68*sc,4*sc);ctx.fill();ctx.stroke();
   ctx.fillStyle="#2b3440";
   ctx.fillRect(-6.5*sc,-30*sc,13*sc,20*sc);
   ctx.fillRect(-6.5*sc,-4*sc,13*sc,20*sc);
-  ctx.fillStyle=S.dir===1?"#f5e27a":"#5a5540";
+  ctx.fillStyle=TR.dir===1?"#f5e27a":"#5a5540";
   ctx.beginPath();ctx.arc(0,-33*sc,2.6*sc,0,7);ctx.fill();
   ctx.restore();
 }
-
-/* ---------------- Minimap & speedo ---------------- */
+function drawSpawnMap(){
+  if(!NET.spawn||!getEdge(NET.spawn.edge))return;
+  const p=posOnEdge(getEdge(NET.spawn.edge),NET.spawn.s);
+  const s=W2S(p.x,p.y);
+  ctx.strokeStyle="#e0a832";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(s[0],s[1],8,0,7);ctx.stroke();
+  ctx.fillStyle="#e0a832";ctx.font="700 10px Arial";ctx.textAlign="center";
+  ctx.fillText("START",s[0],s[1]-12);
+}
 function drawMinimap(){
   mmx.clearRect(0,0,mm.width,mm.height);
   mmx.fillStyle="#242a1c";mmx.fillRect(0,0,mm.width,mm.height);
-  const mx=v=>18+(v+120)*(mm.width-36)/500;
-  const my=v=>12+(v/2750)*(mm.height-24);
-  mmx.strokeStyle="#c8c2ae";mmx.lineWidth=2;
-  mmx.beginPath();
-  MAIN.forEach((p,i)=>i?mmx.lineTo(mx(p[0]),my(p[1])):mmx.moveTo(mx(p[0]),my(p[1])));
-  mmx.stroke();
-  mmx.strokeStyle="#5d84a8";mmx.lineWidth=4;
+  const ids=Object.keys(NET.nodes);
+  if(ids.length===0)return;
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  for(const id of ids){
+    const n=NET.nodes[id];
+    minX=Math.min(minX,n.x);maxX=Math.max(maxX,n.x);
+    minY=Math.min(minY,n.y);maxY=Math.max(maxY,n.y);
+  }
+  const pad=14;
+  const sc=Math.min((mm.width-2*pad)/Math.max(1,maxX-minX),(mm.height-2*pad)/Math.max(1,maxY-minY));
+  const ox=pad+((mm.width-2*pad)-(maxX-minX)*sc)/2;
+  const oy=pad+((mm.height-2*pad)-(maxY-minY)*sc)/2;
+  const MX=x=>ox+(x-minX)*sc,MY=y=>oy+(y-minY)*sc;
+  mmx.strokeStyle="#c8c2ae";mmx.lineWidth=1.6;
+  for(const e of NET.edges){
+    mmx.beginPath();
+    e.pts.forEach((p,i)=>i?mmx.lineTo(MX(p[0]),MY(p[1])):mmx.moveTo(MX(p[0]),MY(p[1])));
+    mmx.stroke();
+  }
+  mmx.strokeStyle="#5d84a8";mmx.lineWidth=3;
   for(const l of LAKES){
     mmx.beginPath();
-    l.pts.forEach((p,i)=>i?mmx.lineTo(mx(p[0]),my(p[1])):mmx.moveTo(mx(p[0]),my(p[1])));
+    l.pts.forEach((p,i)=>i?mmx.lineTo(MX(p[0]),MY(p[1])):mmx.moveTo(MX(p[0]),MY(p[1])));
     mmx.closePath();mmx.stroke();
   }
-  STOPS.forEach((s,i)=>{
-    const p=pathAt(s.d);
-    mmx.fillStyle=S.served.has(i)?"#5d8a4e":(i===nextStopIndex()?"#e0a832":"#efe8d5");
-    mmx.beginPath();mmx.arc(mx(p[0]),my(p[1]),3.4,0,7);mmx.fill();
-  });
-  const wp=pathAt(S.pos);
-  mmx.fillStyle="#c8433a";
-  mmx.beginPath();mmx.arc(mx(wp[0]),my(wp[1]),4.5,0,7);mmx.fill();
-  mmx.strokeStyle="#fff";mmx.lineWidth=1.2;mmx.stroke();
+  for(const st of NET.stops){
+    const e=getEdge(st.edge);if(!e)continue;
+    const p=posOnEdge(e,st.s);
+    mmx.fillStyle=st.pass?"#9aa286":(S.served.has(st.id)?"#5d8a4e":"#efe8d5");
+    mmx.beginPath();mmx.arc(MX(p[0]),MY(p[1]),3,0,7);mmx.fill();
+  }
+  if(TR.edge){
+    const p=tramWorldPos();
+    mmx.fillStyle="#c8433a";
+    mmx.beginPath();mmx.arc(MX(p.x),MY(p.y),4.2,0,7);mmx.fill();
+    mmx.strokeStyle="#fff";mmx.lineWidth=1;mmx.stroke();
+  }
 }
 function drawSpeedo(){
   spx.clearRect(0,0,spd.width,spd.height);
@@ -861,10 +1176,11 @@ function drawSpeedo(){
   spx.fillStyle="#cfd6bb";spx.font="600 9px Arial";spx.textAlign="center";
   for(let tick=0;tick<=60;tick+=5){
     const ta=a0+(a1-a0)*(tick/60);
-    const x1=cx+Math.cos(ta)*(R-10),y1=cy+Math.sin(ta)*(R-10);
-    const x2=cx+Math.cos(ta)*(R-16),y2=cy+Math.sin(ta)*(R-16);
     spx.strokeStyle=tick===25?"#e0a832":"#cfd6bb";spx.lineWidth=tick%10===0?2:1;
-    spx.beginPath();spx.moveTo(x1,y1);spx.lineTo(x2,y2);spx.stroke();
+    spx.beginPath();
+    spx.moveTo(cx+Math.cos(ta)*(R-10),cy+Math.sin(ta)*(R-10));
+    spx.lineTo(cx+Math.cos(ta)*(R-16),cy+Math.sin(ta)*(R-16));
+    spx.stroke();
     if(tick%10===0){
       spx.fillStyle=tick===25?"#e0a832":"#cfd6bb";
       spx.fillText(tick,cx+Math.cos(ta)*(R-26),cy+Math.sin(ta)*(R-26)+3);
@@ -880,27 +1196,223 @@ function drawSpeedo(){
   hbp.style.color=S.hb>0?"#e2a08a":"#9aa286";
 }
 
-/* ---------------- Input ---------------- */
-function notchUp(){setNotch(S.notch+1);}
-function notchDown(){setNotch(S.notch-1);}
-addEventListener("keydown",e=>{
-  if(!S.started){
-    if(e.code==="Enter"||e.code==="Space")startGame();
-    return;
+/* ================= Editor ================= */
+const EDIT={tool:"draw",drawFrom:null,dragNode:null,curveEdge:null};
+const toolHints={
+  pan:"Dra med musen (eller högerdra i kör-läge) för att panorera, rulla för zoom.",
+  draw:"Klicka för att lägga spår punkt för punkt. Klicka nära en befintlig punkt för att ansluta. Högerklick/Esc avslutar kedjan.",
+  move:"Dra i en spårpunkt för att flytta den.",
+  curve:"Klicka på ett spår och dra sidled för att böja det till en kurva.",
+  stop:"Klicka nära ett spår för att placera en hållplats (du får namnge den).",
+  spawn:"Klicka nära ett spår för att bestämma var vagnen startar.",
+  delete:"Klicka på ett spår eller en punkt för att ta bort det.",
+  switch:"Klicka på en växel (punkt med tre spår) för att kasta den."
+};
+function setTool(t){
+  EDIT.tool=t;EDIT.drawFrom=null;
+  document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
+  document.getElementById("toolHint").textContent=toolHints[t]||"";
+}
+function snapV(v){
+  return document.getElementById("snapChk").checked?Math.round(v/5)*5:v;
+}
+function screenToWorld(sx,sy){
+  return {x:(sx-cv.width/2)/cam.zoom+cam.x,y:(sy-cv.height/2)/cam.zoom+cam.y};
+}
+function nearestNode(p,rad){
+  let best=null,bd=rad;
+  for(const n of Object.values(NET.nodes)){
+    const d=Math.hypot(n.x-p.x,n.y-p.y);
+    if(d<bd){bd=d;best=n;}
   }
-  switch(e.code){
-    case "KeyW":case "ArrowUp":notchUp();e.preventDefault();break;
-    case "KeyS":case "ArrowDown":notchDown();e.preventDefault();break;
-    case "KeyR":toggleDir();break;
-    case "Space":openDoors();e.preventDefault();break;
-    case "KeyB":toast("🔔 Bell!");break;
-    case "KeyX":hbStep(1);break;
-    case "KeyZ":hbStep(-1);break;
-    case "KeyV":toggleView();break;
-    case "KeyM":toggleSound();break;
-    case "KeyH":document.getElementById("overlay").style.display="flex";S.started=false;break;
+  return best;
+}
+function nearestEdgePoint(p,rad){
+  let best=null;
+  for(const e of NET.edges){
+    for(let i=0;i<e.pts.length;i++){
+      const d=Math.hypot(e.pts[i][0]-p.x,e.pts[i][1]-p.y);
+      if(d<rad&&(!best||d<best.dist))best={edge:e,s:e.agg[i],dist:d};
+    }
+  }
+  return best;
+}
+function nearestSwitch(p,rad){
+  let best=null;
+  for(const nid of Object.keys(NET.nodes)){
+    if(NET.nodes[nid].edges.length!==3)continue;
+    const d=Math.hypot(NET.nodes[nid].x-p.x,NET.nodes[nid].y-p.y);
+    if(d<rad&&(!best||d<best.dist))best={nodeId:nid,dist:d};
+  }
+  return best;
+}
+let dragging=false,lastMouse=null;
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("pointerdown",e=>{
+  const rect=cv.getBoundingClientRect();
+  const w=screenToWorld(e.clientX-rect.left,e.clientY-rect.top);
+  if(S.mode==="edit"){
+    if(e.button===2||e.button===1){EDIT.drawFrom=null;return;}
+    if(EDIT.tool==="pan")return;
+    if(EDIT.tool==="draw"){
+      if(e.button!==0)return;
+      const nn=nearestNode(w,14/cam.zoom);
+      if(EDIT.drawFrom===null){
+        EDIT.drawFrom=nn?nn.id:addNode(snapV(w.x),snapV(w.y));
+        toast("Ritning startad – klicka nästa punkt. Högerklick = klar.");
+      }else{
+        const target=(nn&&nn.id!==EDIT.drawFrom)?nn.id:addNode(snapV(w.x),snapV(w.y));
+        if(target!==EDIT.drawFrom){
+          addEdge(EDIT.drawFrom,target,0);
+          EDIT.drawFrom=target;
+        }
+      }
+      return;
+    }
+    if(EDIT.tool==="move"){
+      const nn=nearestNode(w,16/cam.zoom);
+      EDIT.dragNode=nn?nn.id:null;
+      return;
+    }
+    if(EDIT.tool==="curve"){
+      const ne=nearestEdgePoint(w,12/cam.zoom);
+      EDIT.curveEdge=ne?ne.edge.id:null;
+      return;
+    }
+    if(EDIT.tool==="stop"){
+      if(e.button!==0)return;
+      const ne=nearestEdgePoint(w,20/cam.zoom);
+      if(ne){
+        const name=prompt("Namn på hållplatsen:","Hållplats "+(NET.stops.length+1));
+        if(name!==null){
+          NET.stops.push({id:"s"+(NET.idc++),name:name||"Hållplats",edge:ne.edge.id,s:ne.s,pass:false});
+          buildRoute();
+          toast("Hållplats '"+name+"' placerad.");
+        }
+      }else toast("Klicka närmare ett spår.");
+      return;
+    }
+    if(EDIT.tool==="spawn"){
+      const ne=nearestEdgePoint(w,20/cam.zoom);
+      if(ne){NET.spawn={edge:ne.edge.id,s:ne.s,dir:1};toast("Startpunkt flyttad.");}
+      else toast("Klicka närmare ett spår.");
+      return;
+    }
+    if(EDIT.tool==="delete"){
+      const nn=nearestNode(w,12/cam.zoom);
+      if(nn){removeNode(nn.id);return;}
+      const ne=nearestEdgePoint(w,10/cam.zoom);
+      if(ne)removeEdge(ne.edge.id);
+      return;
+    }
+    if(EDIT.tool==="switch"){
+      const ns=nearestSwitch(w,16/cam.zoom);
+      if(ns)toggleSwitch(ns.nodeId);
+      else toast("Ingen växel här (en växel behöver exakt tre spår).");
+      return;
+    }
+  }else{
+    if(e.button===0){
+      const ns=nearestSwitch(w,14/cam.zoom);
+      if(ns)toggleSwitch(ns.nodeId);
+    }
   }
 });
+cv.addEventListener("pointermove",e=>{
+  const rect=cv.getBoundingClientRect();
+  const w=screenToWorld(e.clientX-rect.left,e.clientY-rect.top);
+  if(S.mode==="edit"){
+    if(EDIT.tool==="move"&&dragging&&EDIT.dragNode){
+      const n=NET.nodes[EDIT.dragNode];
+      if(n){
+        n.x=snapV(w.x);n.y=snapV(w.y);
+        for(const eid of n.edges)rebuildEdge(getEdge(eid));
+      }
+      return;
+    }
+    if(EDIT.tool==="curve"&&dragging&&EDIT.curveEdge){
+      const e=getEdge(EDIT.curveEdge);
+      if(!e)return;
+      const A=NET.nodes[e.a],B=NET.nodes[e.b];
+      const dx=B.x-A.x,dy=B.y-A.y;
+      const L=Math.hypot(dx,dy)||1;
+      const cross=((w.x-A.x)*dy-(w.y-A.y)*dx)/L;
+      e.bulge=Math.max(-60,Math.min(60,cross*2));
+      rebuildEdge(e);
+      return;
+    }
+    if(EDIT.tool==="pan"&&dragging&&lastMouse){
+      cam.x-=(e.clientX-lastMouse.x)/cam.zoom;
+      cam.y-=(e.clientY-lastMouse.y)/cam.zoom;
+    }
+  }else if(dragging&&(e.buttons&2||e.buttons&4)&&lastMouse){
+    cam.x-=(e.clientX-lastMouse.x)/cam.zoom;
+    cam.y-=(e.clientY-lastMouse.y)/cam.zoom;
+  }
+  lastMouse={x:e.clientX,y:e.clientY};
+});
+addEventListener("pointerup",()=>{dragging=false;EDIT.dragNode=null;EDIT.curveEdge=null;});
+cv.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const rect=cv.getBoundingClientRect();
+  const w0=screenToWorld(e.clientX-rect.left,e.clientY-rect.top);
+  cam.zoom*=e.deltaY<0?1.15:1/1.15;
+  cam.zoom=Math.max(0.15,Math.min(6,cam.zoom));
+  const w1=screenToWorld(e.clientX-rect.left,e.clientY-rect.top);
+  cam.x+=w0.x-w1.x;cam.y+=w0.y-w1.y;
+},{passive:false});
+
+document.querySelectorAll(".tool").forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+document.getElementById("saveBtn").onclick=saveLocal;
+document.getElementById("defaultBtn").onclick=()=>{buildDefaultNet();buildRoute();camFollow();toast("Standardbanan Malmköping–Hosjö är återställd.");};
+document.getElementById("clearBtn").onclick=()=>{
+  if(!confirm("Rensa hela nätverket?"))return;
+  NET={nodes:{},edges:[],stops:[],swStates:{},spawn:null,idc:1};
+  TR.edge=null;buildRoute();toast("Nätverket är tomt – börja rita!");
+};
+document.getElementById("exportBtn").onclick=()=>{
+  const ta=document.getElementById("ioArea");
+  ta.style.display="block";ta.value=serializeNet();ta.select();
+  try{document.execCommand("copy");toast("Layouten kopierad och visad i rutan.");}
+  catch(err){toast("Layouten visad – kopiera texten manuellt.");}
+};
+document.getElementById("importBtn").onclick=()=>{
+  const ta=document.getElementById("ioArea");
+  if(ta.style.display!=="block"){ta.style.display="block";ta.value="";ta.focus();toast("Klistra in layout-JSON och klicka Importera igen.");return;}
+  try{loadNetJSON(ta.value);buildRoute();camFollow();toast("Layouten importerad!");}
+  catch(err){toast("Kunde inte läsa layouten: "+err.message);}
+};
+document.getElementById("backDriveBtn").onclick=exitEditor;
+document.getElementById("editBtn").onclick=()=>{
+  if(S.mode==="drive")enterEditor();else exitEditor();
+};
+function enterEditor(){
+  S.mode="edit";
+  document.getElementById("editor").style.display="flex";
+  document.getElementById("cab").style.display="none";
+  document.getElementById("editBtn").textContent="▶ Klar – kör";
+  document.getElementById("editBtn").classList.add("toggled");
+  setTool("draw");
+}
+function exitEditor(){
+  S.mode="drive";
+  document.getElementById("editor").style.display="none";
+  document.getElementById("cab").style.display="flex";
+  document.getElementById("editBtn").textContent="🔧 Bygg spår";
+  document.getElementById("editBtn").classList.remove("toggled");
+  if(!TR.edge||!getEdge(TR.edge))respawnTram();
+  S.speed=0;
+  buildRoute();
+  camFollow();
+}
+function camFollow(){
+  const p=tramWorldPos();
+  if(p){cam.x=p.x;cam.y=p.y;}
+}
+
+/* ================= Input ================= */
+function notchUp(){setNotch(S.notch+1);}
+function notchDown(){setNotch(S.notch-1);}
 function toggleSound(){
   S.soundOn=!S.soundOn;
   document.getElementById("soundBtn").textContent=S.soundOn?"🔊 Ljud":"🔇 Ljud";
@@ -922,42 +1434,108 @@ function startGame(){
   document.getElementById("overlay").style.display="none";
   S.started=true;
   initAudio();
-  toast("Vagn 21 till Hosjö – kör försiktigt!");
+  toast("Vagn 21 – kör försiktigt!");
 }
+addEventListener("keydown",e=>{
+  if(e.target&&(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))return;
+  if(!S.started){
+    if(e.code==="Enter"||e.code==="Space")startGame();
+    return;
+  }
+  if(S.mode==="edit"){
+    if(e.code==="Escape")EDIT.drawFrom=null;
+    if(e.code==="KeyE")exitEditor();
+    return;
+  }
+  switch(e.code){
+    case "KeyW":case "ArrowUp":notchUp();e.preventDefault();break;
+    case "KeyS":case "ArrowDown":notchDown();e.preventDefault();break;
+    case "KeyR":toggleDir();break;
+    case "Space":openDoors();e.preventDefault();break;
+    case "KeyB":toast("🔔 Bell!");break;
+    case "KeyX":hbStep(1);break;
+    case "KeyZ":hbStep(-1);break;
+    case "KeyV":toggleView();break;
+    case "KeyE":{
+      const sw=findNearestFacingSwitch(250);
+      if(sw)toggleSwitch(sw.nodeId);
+      else toast("Ingen växel framför dig inom 250 m.");
+      break;
+    }
+    case "KeyM":toggleSound();break;
+    case "KeyH":document.getElementById("overlay").style.display="flex";S.started=false;break;
+  }
+});
 
-/* ---------------- Loop ---------------- */
+/* ================= Main loop ================= */
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
-  if(S.started)step(dt);
+  if(S.started&&S.mode==="drive")step(dt);
   updateAudio();
-
-  if(S.view==="cab"){
-    const wp=pathAt(S.pos);
-    let yaw=tangentAt(S.pos);
-    if(S.dir===-1)yaw+=Math.PI;
-    const F=cv.height*1.05,hzY=cv.height*HORIZON;
-    const cx=wp.x,cy=wp.y;
-    drawSkyGround(hzY);
-    drawFPLakes(cx,cy,yaw,F,hzY);
-    drawFPRoads(cx,cy,yaw,F,hzY);
-    drawFPTrack(cx,cy,yaw,F,hzY,S.dir);
-    drawFPSprites(cx,cy,yaw,F,hzY);
-    drawFPStops(cx,cy,yaw,F,hzY,S.dir);
-    drawCabFrame();
+  if(S.mode==="drive"){
+    if(S.view==="cab"&&TR.edge){
+      const p=tramWorldPos();
+      let yaw=p.ang;
+      if(TR.dir===-1)yaw+=Math.PI;
+      const F=cv.height*1.05,hzY=cv.height*HORIZON;
+      const w=getWalk();
+      drawSkyGround(hzY);
+      drawFPLakes(p.x,p.y,yaw,F,hzY);
+      drawFPRoads(p.x,p.y,yaw,F,hzY);
+      drawFPPath(w.pts,p.x,p.y,yaw,F,hzY);
+      drawFPPoles(w.pts,p.x,p.y,yaw,F,hzY);
+      drawFPSprites(p.x,p.y,yaw,F,hzY);
+      drawFPStops(p.x,p.y,yaw,F,hzY);
+      drawCabFrame();
+    }else{
+      const p=tramWorldPos();
+      if(p){
+        cam.x+=(p.x-cam.x)*Math.min(1,dt*3);
+        cam.y+=(p.y-cam.y)*Math.min(1,dt*3);
+      }
+      ctx.fillStyle="#7f9260";ctx.fillRect(0,0,cv.width,cv.height);
+      drawMapEdges();
+      drawSwitches();
+      drawStopsMap();
+      drawSpawnMap();
+      drawTramMap();
+    }
   }else{
-    drawMapView();
+    ctx.fillStyle="#86986a";ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle="rgba(0,0,0,.07)";ctx.lineWidth=1;
+    const g=5*cam.zoom;
+    if(g>8){
+      const ox=(cv.width/2-cam.x*cam.zoom)%g,oy=(cv.height/2-cam.y*cam.zoom)%g;
+      for(let x=ox;x<cv.width;x+=g){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.stroke();}
+      for(let y=oy;y<cv.height;y+=g){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke();}
+    }
+    drawMapEdges();
+    drawSwitches();
+    drawStopsMap();
+    drawSpawnMap();
+    if(TR.edge)drawTramMap();
+    if(EDIT.drawFrom&&EDIT.tool==="draw"){
+      const n=NET.nodes[EDIT.drawFrom];
+      if(n){
+        const s=W2S(n.x,n.y);
+        ctx.strokeStyle="#e0a832";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(s[0],s[1],9,0,7);ctx.stroke();
+      }
+    }
   }
   drawMinimap();
   drawSpeedo();
   drawCtlWheel();
   drawHbWheel();
-  refreshRoute();
-  refreshInfo();
-
+  if(S.mode==="drive"){refreshRoute();refreshInfo();}
   requestAnimationFrame(frame);
 }
+
+/* ================= Boot ================= */
+if(!loadLocal())buildDefaultNet();
 buildRoute();
+camFollow();
 requestAnimationFrame(frame);
 </script>
 </body>

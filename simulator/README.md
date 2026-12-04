@@ -8,6 +8,10 @@ stops and passing loops.
 Rendered in **first person from the driver's cab** (press `V` for the map
 view), with a real rotating controller handle and a screw handbrake wheel.
 
+The track is now a real **track network**: every switch is a working turnout,
+and you can **build your own layout** in the built-in track editor (🔧 button
+or `T`).
+
 ## Line (all stops, south → north)
 
 | # | Stop | Note |
@@ -48,6 +52,37 @@ hard way. `Z` or the *Lossa* button releases it.
   trees, houses, lakes, the road, and a dashboard frame
 - Map view (`V`): follow-cam top-down of the whole line
 
+## Switches
+
+The passing loops at **Trumslagarskogen** and **Östersjön** are real turnouts.
+
+- Press `E` to throw the **nearest switch ahead** of the tram
+- In map view you can also **click a switch** to throw it
+- Green marking = set route, red = the diverging leg
+- If you forget to throw a switch facing you, the tram automatically follows
+  the set route through it (trailing moves always work)
+
+## Track editor (🔧 / `T`)
+
+Build your own network from placeable track pieces:
+
+| Tool | What it does |
+|------|--------------|
+| Pan | drag the map |
+| Draw | click to drop nodes, chains of track are created between them (5 m snap) |
+| Curve | drag sideways on an edge to bend it |
+| Move | drag nodes to reshape the layout |
+| Stop | click an edge to place a stop (you pick the name) |
+| Spawn | click to set where the tram starts |
+| Delete | remove edges/nodes |
+| Switch | click a 3-way junction to toggle its set route |
+
+Editor buttons: **Save** (stores the layout in your browser), **Default**
+(restore the real Malmköping line), **Clear**, and **Export/Import** the layout
+as JSON text.
+
+Switches are created automatically wherever three track edges meet at a node.
+
 ## Keys
 
 | Key | Action |
@@ -59,6 +94,8 @@ hard way. `Z` or the *Lossa* button releases it.
 | `X` / `Z` | apply / release handbrake |
 | `B` | bell |
 | `V` | toggle cab view / map view |
+| `E` | throw nearest switch ahead |
+| `T` | open/close track editor |
 | `M` | sound on/off |
 | `H` | help screen |
 
@@ -72,6 +109,8 @@ mouse or touch**.
 - Next-stop indicator, served-stop counter, odometer
 - Stop arrival/dwell logic — stop within 18 m, open doors, board, go
 - Motor hum audio (WebAudio) with pitch following speed
-- Passing loops and turning loops drawn at both ends
+- Working turnouts at both passing loops, auto-saved custom layouts
+- First-person rendering follows the actual track geometry through curves and
+  switches
 
 Based on real facts about [Museispårvägen Malmköping](https://www.muma.se/banan/).
