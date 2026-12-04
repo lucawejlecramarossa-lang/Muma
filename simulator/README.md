@@ -5,6 +5,9 @@ tramway Museispårvägen Malmköping: the ~2.6 km single-track line from the
 turning loop at **Malmköping** to the turning loop at **Hosjö**, with its real
 stops and passing loops.
 
+Rendered in **first person from the driver's cab** (press `V` for the map
+view), with a real rotating controller handle and a screw handbrake wheel.
+
 ## Line (all stops, south → north)
 
 | # | Stop | Note |
@@ -29,11 +32,21 @@ lake Östersjön, Riksväg 55-style road and surrounding forest.
 - Notches 1–4: motors in **series** — power cuts out at **25 km/h** (full power in series = 25 km/h)
 - Notches 5–9: **parallel / full speed** — up to **60 km/h** (notch 9 = full)
 
-**5 brake notches**
-- B1–B2: electric brake, **only a small difference at the start** (gentle)
-- B3: mechanical service brake
-- B4: strong brake
-- B5: emergency brake
+**5 brake notches — all electric** (dynamic braking via the motors)
+- B1: gentle (295 m stopping distance from 60 km/h)
+- B2: light (179 m)
+- B3: service (117 m)
+- B4: strong (82 m)
+- B5: full electric braking (58 m)
+
+**Handbrake** — a spoked screw-brake wheel: drag it (or press `X`) to wind it
+up. It locks the tram when stopped, and dragging it while moving stops you the
+hard way. `Z` or the *Lossa* button releases it.
+
+**Views**
+- First-person cab view: windshield, catenary poles, stop signs with names,
+  trees, houses, lakes, the road, and a dashboard frame
+- Map view (`V`): follow-cam top-down of the whole line
 
 ## Keys
 
@@ -43,9 +56,14 @@ lake Östersjön, Riksväg 55-style road and surrounding forest.
 | `S` / `↓` | notch down (toward brake) |
 | `R` | change direction (only when stopped) |
 | `Space` | open doors at a stop (boarding) |
+| `X` / `Z` | apply / release handbrake |
 | `B` | bell |
+| `V` | toggle cab view / map view |
 | `M` | sound on/off |
 | `H` | help screen |
+
+The controller handle and handbrake wheel can also be **dragged directly with
+mouse or touch**.
 
 ## Features
 

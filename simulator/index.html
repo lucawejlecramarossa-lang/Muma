@@ -17,93 +17,65 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   html,body{height:100%;overflow:hidden;background:var(--bg);font-family:"Segoe UI",Arial,sans-serif;color:var(--cream)}
-  #map{position:absolute;inset:0;display:block}
+  #map{position:absolute;inset:0;display:block;touch-action:none}
   #cab{
-    position:absolute;left:50%;transform:translateX(-50%);bottom:10px;
-    width:min(1080px,96vw);
-    background:linear-gradient(#3a4130,#2a3024);
-    border:3px solid #1a1e15;border-radius:14px;
-    box-shadow:0 10px 30px rgba(0,0,0,.6);
-    display:flex;gap:14px;padding:12px 16px;align-items:stretch;
+    position:absolute;left:50%;transform:translateX(-50%);bottom:8px;
+    width:min(1120px,97vw);
+    background:linear-gradient(#3a4130,#242a1c);
+    border:3px solid #14170f;border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.7);
+    display:flex;gap:10px;padding:10px 14px;align-items:stretch;flex-wrap:wrap;justify-content:center;
+    max-height:46vh;overflow-y:auto;
   }
-  .cabcol{display:flex;flex-direction:column;gap:8px}
-  .labeled{background:var(--panel2);border:2px solid #1a1e15;border-radius:10px;padding:8px 10px}
-  .labeled h3{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#b9c0a6;margin-bottom:6px;font-weight:600}
-
-  /* Speedometer */
-  #speedoWrap{display:flex;align-items:center;gap:10px}
-  #speedo{width:170px;height:120px}
+  .labeled{background:var(--panel2);border:2px solid #14170f;border-radius:10px;padding:8px 10px}
+  .labeled h3{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#b9c0a6;margin-bottom:4px;font-weight:600;text-align:center}
+  .cabcol{display:flex;flex-direction:column;gap:6px}
+  #hbWrap canvas,#ctlWrap canvas{display:block;margin:0 auto;touch-action:none;cursor:grab}
+  #hbWrap canvas:active,#ctlWrap canvas:active{cursor:grabbing}
+  .wheellbl{text-align:center;font-size:10px;color:#9aa286;margin-top:2px}
   .digital{display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .digital .val{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
-  .digital .unit{font-size:11px;color:#b9c0a6;letter-spacing:2px}
-  .digital .dir{font-size:12px;margin-top:6px;padding:2px 10px;border-radius:6px;background:#1a1e15;color:#b9c0a6}
-  .digital .dir.fwd{color:#9fd48a}
-  .digital .dir.rev{color:#e2a08a}
-
-  /* Notch ladder */
-  #ladder{display:flex;flex-direction:column-reverse;gap:2px;width:150px}
-  .notch{display:flex;align-items:center;gap:8px;padding:2px 6px;border-radius:5px;font-size:12px;line-height:1.2;cursor:pointer}
-  .notch .lbl{width:30px;text-align:right;font-weight:700;color:#cfd6bb}
-  .notch .desc{font-size:10px;color:#9aa286}
-  .notch.brake .lbl{color:#e2a08a}
-  .notch.power .lbl{color:#9fd48a}
-  .notch.active{background:var(--brass);color:#1a1e15}
-  .notch.active .lbl,.notch.active .desc{color:#1a1e15;font-weight:700}
-  .notch.zero{border-top:2px solid #1a1e15;border-bottom:2px solid #1a1e15;margin:3px 0}
-
-  /* Route ribbon */
-  #route{display:flex;flex-direction:column;gap:3px;min-width:190px}
+  .digital .val{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .digital .unit{font-size:10px;color:#b9c0a6;letter-spacing:2px}
+  .digital .notchtxt{font-size:13px;margin-top:5px;padding:2px 12px;border-radius:6px;background:#14170f;font-weight:700}
+  .notchtxt.brk{color:#e2a08a}.notchtxt.pwr{color:#9fd48a}.notchtxt.off{color:#b9c0a6}
+  #route{display:flex;flex-direction:column;gap:3px;min-width:180px}
   .rstop{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:1px 4px;border-radius:5px}
-  .rstop .dot{width:9px;height:9px;border-radius:50%;background:#565e46;flex:none;border:1px solid #1a1e15}
+  .rstop .dot{width:9px;height:9px;border-radius:50%;background:#565e46;flex:none;border:1px solid #14170f}
   .rstop.next .dot{background:var(--amber)}
   .rstop.done .dot{background:var(--green)}
   .rstop.next{background:#414a35}
   .rstop.terminal{font-weight:700}
   .rstop .arrow{margin-left:auto;font-size:10px;color:var(--amber)}
-
-  /* info */
-  #info .row{display:flex;justify-content:space-between;gap:14px;font-size:12px;padding:2px 0}
+  #info .row{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:2px 0}
   #info .row b{font-variant-numeric:tabular-nums}
   #info .nextstop{font-size:15px;font-weight:700;color:var(--amber);margin-bottom:4px}
-  #info .warn{color:#e2a08a;font-weight:700;font-size:12px;min-height:16px}
-
-  /* handle buttons */
-  .btnrow{display:flex;gap:6px}
+  #info .warn{color:#e2a08a;font-weight:700;font-size:11.5px;min-height:15px}
+  .btnrow{display:flex;gap:6px;margin-top:4px}
   button.ctl{
     flex:1;background:linear-gradient(#4a5240,#3a4130);color:var(--cream);
-    border:2px solid #1a1e15;border-radius:8px;padding:7px 4px;font-size:12px;font-weight:700;cursor:pointer;
+    border:2px solid #14170f;border-radius:8px;padding:7px 6px;font-size:11.5px;font-weight:700;cursor:pointer;
   }
   button.ctl:hover{background:linear-gradient(#59634b,#454d3a)}
-  button.ctl:active{background:var(--brass);color:#1a1e15}
-  button.ctl.toggled{background:var(--brass);color:#1a1e15}
-  .keys{font-size:10px;color:#9aa286;line-height:1.5;margin-top:4px}
-  kbd{background:#1a1e15;border-radius:3px;padding:0 4px;color:#cfd6bb;font-family:inherit}
-
-  #overlay{
-    position:absolute;inset:0;background:rgba(18,22,14,.92);display:flex;align-items:center;justify-content:center;z-index:10;
-  }
-  #overlay .card{max-width:640px;background:var(--panel);border:3px solid #1a1e15;border-radius:14px;padding:28px 34px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+  button.ctl:active{background:var(--brass);color:#14170f}
+  .keys{font-size:10px;color:#9aa286;line-height:1.6;margin-top:4px}
+  kbd{background:#14170f;border-radius:3px;padding:0 4px;color:#cfd6bb;font-family:inherit}
+  #overlay{position:absolute;inset:0;background:rgba(18,22,14,.93);display:flex;align-items:center;justify-content:center;z-index:10;overflow-y:auto}
+  #overlay .card{max-width:660px;background:var(--panel);border:3px solid #14170f;border-radius:14px;padding:26px 32px;box-shadow:0 20px 60px rgba(0,0,0,.7);margin:20px}
   #overlay h1{font-size:24px;color:var(--brass);margin-bottom:4px}
-  #overlay h2{font-size:13px;font-weight:400;color:#b9c0a6;margin-bottom:18px}
-  #overlay p{font-size:13px;line-height:1.7;margin-bottom:10px}
-  #overlay .start{
-    margin-top:14px;width:100%;padding:12px;font-size:16px;
-    background:var(--brass);border:none;border-radius:9px;color:#1a1e15;font-weight:800;cursor:pointer;
-  }
+  #overlay h2{font-size:13px;font-weight:400;color:#b9c0a6;margin-bottom:16px}
+  #overlay p{font-size:13px;line-height:1.7;margin-bottom:9px}
+  #overlay .start{margin-top:12px;width:100%;padding:12px;font-size:16px;background:var(--brass);border:none;border-radius:9px;color:#14170f;font-weight:800;cursor:pointer}
   #overlay table{width:100%;font-size:12px;border-collapse:collapse;margin:8px 0}
   #overlay td{padding:3px 8px;border-bottom:1px solid #3a4130}
   #overlay td:first-child{color:var(--amber);font-weight:700;white-space:nowrap}
-  #toast{
-    position:absolute;top:18px;left:50%;transform:translateX(-50%);
-    background:var(--panel);border:2px solid var(--brass);border-radius:10px;
-    padding:8px 20px;font-size:14px;font-weight:700;color:var(--brass);
-    opacity:0;transition:opacity .3s;pointer-events:none;z-index:5;
-  }
+  #toast{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:var(--panel);border:2px solid var(--brass);border-radius:10px;padding:8px 20px;font-size:14px;font-weight:700;color:var(--brass);opacity:0;transition:opacity .3s;pointer-events:none;z-index:5;white-space:nowrap}
   #toast.show{opacity:1}
-  #minimapWrap{position:absolute;top:12px;right:12px;background:rgba(28,33,24,.85);border:2px solid #1a1e15;border-radius:10px;padding:6px;z-index:4}
+  #minimapWrap{position:absolute;top:12px;right:12px;background:rgba(28,33,24,.85);border:2px solid #14170f;border-radius:10px;padding:5px;z-index:4}
   #minimap{display:block;border-radius:6px}
-  #minimapWrap .t{font-size:10px;text-align:center;color:#b9c0a6;letter-spacing:1px;padding-top:3px}
-  #soundBtn{position:absolute;top:12px;left:12px;z-index:4}
+  #minimapWrap .t{font-size:9px;text-align:center;color:#b9c0a6;letter-spacing:1px;padding-top:2px}
+  #viewBtn,#soundBtn{position:absolute;z-index:4;width:auto;flex:none;padding:7px 12px}
+  #soundBtn{top:12px;left:12px}
+  #viewBtn{top:12px;left:110px}
 </style>
 </head>
 <body>
@@ -113,66 +85,73 @@
   <canvas id="minimap" width="130" height="330"></canvas>
   <div class="t">MALMKÖPING ↔ HOSJÖ</div>
 </div>
-<button id="soundBtn" class="ctl" style="position:absolute;top:12px;left:12px">🔊 Ljud</button>
+<button id="soundBtn" class="ctl">🔊 Ljud</button>
+<button id="viewBtn" class="ctl">🗺 Karta (V)</button>
 <div id="toast"></div>
 
 <div id="cab">
   <div class="cabcol labeled" style="flex:none">
+    <h3>Handbroms</h3>
+    <div id="hbWrap"><canvas id="hbWheel" width="130" height="130"></canvas></div>
+    <div class="wheellbl" id="hbPct">Lösad</div>
+    <div class="btnrow"><button class="ctl" id="hbRelease">Lossa (Z)</button></div>
+  </div>
+
+  <div class="cabcol labeled" style="flex:none">
+    <h3>Körströmbrytare</h3>
+    <div id="ctlWrap"><canvas id="ctlWheel" width="215" height="215"></canvas></div>
+    <div class="wheellbl">Dra i handtaget eller <kbd>W</kbd>/<kbd>S</kbd></div>
+  </div>
+
+  <div class="cabcol labeled" style="flex:none">
     <h3>Fartmätare</h3>
-    <div id="speedoWrap">
-      <canvas id="speedo" width="170" height="120"></canvas>
-      <div class="digital">
-        <div class="val" id="speedVal">0</div>
-        <div class="unit">KM/H</div>
-        <div class="dir" id="dirLbl">VÄXEL F</div>
-      </div>
+    <div class="digital">
+      <canvas id="speedo" width="170" height="115"></canvas>
+      <div class="val" id="speedVal" style="margin-top:-6px">0</div>
+      <div class="unit">KM/H</div>
+      <div class="notchtxt off" id="notchLbl">FRILÄGE</div>
     </div>
   </div>
 
-  <div class="cabcol labeled" style="flex:none;width:190px">
-    <h3>Körströmbrytare</h3>
-    <div id="ladder"></div>
-  </div>
-
-  <div class="cabcol labeled" style="flex:1;min-width:210px">
+  <div class="cabcol labeled" style="flex:1;min-width:185px">
     <h3>Linjekarta</h3>
     <div id="route"></div>
   </div>
 
-  <div class="cabcol labeled" style="flex:1.1;min-width:230px">
+  <div class="cabcol labeled" style="flex:1.1;min-width:225px">
     <h3>Trafikinfo</h3>
     <div id="info">
       <div class="nextstop" id="nextStop">—</div>
       <div class="row"><span>Avstånd:</span><b id="distNext">— m</b></div>
+      <div class="row"><span>Riktningsvändare:</span><b id="dirLbl">FRAM</b></div>
       <div class="row"><span>Hållplatser betjänade:</span><b id="served">0 / 7</b></div>
       <div class="row"><span>Totalkörd sträcka:</span><b id="odometer">0 m</b></div>
       <div class="warn" id="warnBox"></div>
     </div>
-    <div class="btnrow" style="margin-top:6px">
+    <div class="btnrow">
       <button class="ctl" id="doorBtn">🚪 Dörrar (Mellanslag)</button>
       <button class="ctl" id="bellBtn">🔔 Bell (B)</button>
     </div>
     <div class="btnrow">
       <button class="ctl" id="revBtn">⇄ Byt riktning (R)</button>
+      <button class="ctl" id="hbApply">🔒 Bromsa (X)</button>
     </div>
-    <div class="keys">
-      <kbd>W</kbd>/<kbd>S</kbd> eller <kbd>↑</kbd>/<kbd>↓</kbd> strömbrytare · <kbd>M</kbd> Broms direkt · <kbd>H</kbd> hjälp
-    </div>
+    <div class="keys"><kbd>V</kbd> vy · <kbd>H</kbd> hjälp · <kbd>M</kbd> ljud</div>
   </div>
 </div>
 
 <div id="overlay">
   <div class="card">
     <h1>Museispårvägen Malmköping</h1>
-    <h2>Spårvagnssimulator · Malmköping – Hosjö · ca 2,6 km enkelspår</h1></h2>
-    <p>Du kör museispårvägen mellan vändslingorna i <b>Malmköping</b> och <b>Hosjö</b>. Banan har två mötesplatser (<b>Trumslagarskogen</b> och <b>Östersjön</b>) och går längs den gamla järnvägen Stålboga–Skebokvarn.</p>
+    <h2>Förarplats i första person · Malmköping – Hosjö · ca 2,6 km enkelspår</h2>
+    <p>Du sitter vid förarplatsen och kör museispårvägen mellan vändslingorna i <b>Malmköping</b> och <b>Hosjö</b>, med mötesplatserna <b>Trumslagarskogen</b> och <b>Östersjön</b> längs gamla banan Stålboga–Skebokvarn.</p>
     <table>
       <tr><td>Strömbrytare 1–4</td><td>Seriekopplade motorer – <b>max 25 km/h</b></td></tr>
-      <tr><td>Strömbrytare 5–9</td><td>Full fart (parallell) – <b>max 60 km/h</b></td></tr>
-      <tr><td>Broms B1–B2</td><td>Elbroms – gör bara liten skillnad i början</td></tr>
-      <tr><td>Broms B3–B5</td><td>Kraftigare mekanisk broms – B5 är nödbroms</td></tr>
+      <tr><td>Strömbrytare 5–9</td><td>Parallellkopplade – <b>max 60 km/h</b>, läge 9 är full fart</td></tr>
+      <tr><td>Broms B1–B5</td><td><b>Alla elektriska</b> (motorn bromsar) – B1 är svag, B5 kraftigast</td></tr>
+      <tr><td>Handbroms</td><td>Spärrhjul – vinda upp med <kbd>X</kbd> eller dra i hjulet, <b>låser vagnen</b></td></tr>
     </table>
-    <p><kbd>W</kbd>/<kbd>S</kbd> flyttar strömbrytaren (ner mot broms), <kbd>R</kbd> byter riktning vid stopp, <kbd>Mellanslag</kbd> öppnar dörrarna vid hållplats, <kbd>B</kbd> ringer bell.</p>
+    <p><kbd>W</kbd>/<kbd>S</kbd> vrider strömbrytaren (eller dra i handtaget) · <kbd>R</kbd> byter riktning vid stopp · <kbd>Mellanslag</kbd> öppnar dörrarna vid hållplats · <kbd>B</kbd> bell · <kbd>X</kbd>/<kbd>Z</kbd> spänner/löser handbromsen · <kbd>V</kbd> växlar mellan förarplats och kartvy.</p>
     <button class="start" id="startBtn">STIG PÅ – STARTA KÖRNING</button>
   </div>
 </div>
@@ -187,10 +166,8 @@ const MAIN = [
   [22,1360],[28,1280],[24,1200],[30,1120],[26,1040],[32,960],[28,880],[34,800],
   [30,720],[36,640],[32,560],[38,480],[34,400],[40,320],[36,240],[42,160],[38,80],[42,10]
 ];
-
 function polyLen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
 const TRACK_LEN = polyLen(MAIN);
-
 function pathAt(d){
   d=Math.max(0,Math.min(TRACK_LEN,d));
   let acc=0;
@@ -214,24 +191,19 @@ function tangentAt(d){
   return Math.atan2(b.y-a.y,b.x-a.x);
 }
 
-/* ---------------- Stops ---------------- */
 const STOPS=[
-  {name:"Malmköping",    f:0.00, terminal:true,  loop:true},
+  {name:"Malmköping",    f:0.00, terminal:true},
   {name:"Signalgränd",   f:0.115, pass:true},
   {name:"Upplandskubben",f:0.225},
-  {name:"Trumslagarskogen",f:0.335, loop:true, meet:true},
+  {name:"Trumslagarskogen",f:0.335, meet:true},
   {name:"Malmakvarn",    f:0.47},
   {name:"Udden",         f:0.60},
-  {name:"Östersjön",     f:0.725, loop:true, meet:true},
+  {name:"Östersjön",     f:0.725, meet:true},
   {name:"Hosjö Gård",    f:0.87},
-  {name:"Hosjö",         f:1.00, terminal:true, loop:true}
+  {name:"Hosjö",         f:1.00, terminal:true}
 ];
 STOPS.forEach(s=>{s.d=s.f*TRACK_LEN;});
-
-/* ---------------- Passing loop offsets (drawn sidings) ---------------- */
-const LOOPS=[
-  {d:STOPS[3].d}, {d:STOPS[6].d}
-];
+const LOOPS=[{d:STOPS[3].d},{d:STOPS[6].d}];
 
 /* ---------------- Scenery ---------------- */
 const LAKES=[
@@ -253,45 +225,27 @@ const TREES=(function(){
     let nearTrack=false;
     for(let d=0;d<=TRACK_LEN;d+=25){const p=pathAt(d);if(Math.hypot(p.x-x,p.y-y)<26){nearTrack=true;break;}}
     let inLake=false;
-    for(const l of LAKES){const cx=l.pts.reduce((s,p)=>s+p[0],0)/l.pts.length, cy=l.pts.reduce((s,p)=>s+p[1],0)/l.pts.length;
-      if(Math.hypot(cx-x,cy-y)<330)inLake=true;}
-    if(!nearTrack&&!inLake)arr.push({x,y,r:5+Math.random()*7,c:Math.random()<.75?"#42532f":"#4d5c38"});
+    for(const l of LAKES){
+      const cx=l.pts.reduce((s,p)=>s+p[0],0)/l.pts.length, cy=l.pts.reduce((s,p)=>s+p[1],0)/l.pts.length;
+      if(Math.hypot(cx-x,cy-y)<330)inLake=true;
+    }
+    if(!nearTrack&&!inLake)arr.push({x,y,r:5+Math.random()*7,leafy:Math.random()<.75});
   }
   return arr;
 })();
 
 /* ---------------- Controller model ---------------- */
 const POWER=[
-  {a:0.35,max:25/3.6,label:"1",desc:"Serie · svag"},
-  {a:0.50,max:25/3.6,label:"2",desc:"Serie"},
-  {a:0.70,max:25/3.6,label:"3",desc:"Serie"},
-  {a:0.90,max:25/3.6,label:"4",desc:"Serie · 25 km/h"},
-  {a:1.05,max:60/3.6,label:"5",desc:"Parallell"},
-  {a:1.20,max:60/3.6,label:"6",desc:"Parallell"},
-  {a:1.35,max:60/3.6,label:"7",desc:"Parallell"},
-  {a:1.50,max:60/3.6,label:"8",desc:"Parallell"},
-  {a:1.65,max:60/3.6,label:"9",desc:"Full fart · 60"}
+  {a:0.35,max:25/3.6},{a:0.50,max:25/3.6},{a:0.70,max:25/3.6},{a:0.90,max:25/3.6},
+  {a:1.05,max:60/3.6},{a:1.20,max:60/3.6},{a:1.35,max:60/3.6},{a:1.50,max:60/3.6},{a:1.65,max:60/3.6}
 ];
-const BRAKES=[
-  {a:0.22,label:"B1",desc:"Elbroms · liten skillnad"},
-  {a:0.40,label:"B2",desc:"Elbroms · liten skillnad"},
-  {a:0.95,label:"B3",desc:"Mekanisk broms"},
-  {a:1.65,label:"B4",desc:"Kraftig broms"},
-  {a:2.60,label:"B5",desc:"Nödbroms"}
-];
+const BRAKES=[0.30,0.60,1.00,1.50,2.20];
 
 const S={
-  notch:0,
-  dir:1,
-  speed:0,
-  pos:0,
-  odometer:0,
-  doorsOpen:false,
-  dwell:0,
-  served:new Set(),
-  lastStopIdx:-1,
-  started:false,
-  soundOn:true
+  notch:0, dir:1, speed:0, pos:0, odometer:0,
+  doorsOpen:false, dwell:0, served:new Set(), lastStopIdx:-1,
+  started:false, soundOn:true, view:"cab",
+  hb:0, hbRot:0
 };
 
 /* ---------------- Audio ---------------- */
@@ -312,10 +266,12 @@ function updateAudio(){
   hum.frequency.linearRampToValueAtTime(35+S.speed*9+Math.max(0,S.notch)*6,AC.currentTime+0.1);
 }
 
-/* ---------------- DOM ---------------- */
+/* ---------------- DOM helpers ---------------- */
 const cv=document.getElementById("map"),ctx=cv.getContext("2d");
 const mm=document.getElementById("minimap"),mmx=mm.getContext("2d");
 const spd=document.getElementById("speedo"),spx=spd.getContext("2d");
+const ctlCv=document.getElementById("ctlWheel"),ctlx=ctlCv.getContext("2d");
+const hbCv=document.getElementById("hbWheel"),hbx=hbCv.getContext("2d");
 const toastEl=document.getElementById("toast");
 let toastTimer=null;
 function toast(msg){
@@ -323,58 +279,145 @@ function toast(msg){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2600);
 }
 
-const ladderEl=document.getElementById("ladder");
-function buildLadder(){
-  ladderEl.innerHTML="";
-  BRAKES.slice().reverse().forEach((b,i)=>{
-    const idx=BRAKES.length-i;
-    const el=document.createElement("div");
-    el.className="notch brake";el.dataset.n=String(-idx);
-    el.innerHTML=`<span class="lbl">${b.label}</span><span class="desc">${b.desc}</span>`;
-    el.onclick=()=>{S.notch=-idx;};
-    ladderEl.appendChild(el);
-  });
-  const z=document.createElement("div");
-  z.className="notch zero";z.dataset.n="0";
-  z.innerHTML=`<span class="lbl">0</span><span class="desc">Friläge</span>`;
-  z.onclick=()=>{S.notch=0;};
-  ladderEl.appendChild(z);
-  POWER.forEach((p,i)=>{
-    const el=document.createElement("div");
-    el.className="notch power";el.dataset.n=String(i+1);
-    el.innerHTML=`<span class="lbl">${p.label}</span><span class="desc">${p.desc}</span>`;
-    el.onclick=()=>{S.notch=i+1;};
-    ladderEl.appendChild(el);
-  });
+/* ---------------- Controller wheel ---------------- */
+const NOTCH_COUNT=15;
+function notchAngle(i){
+  if(i<=9)return (-90+i*15)*Math.PI/180;
+  return (-110-(i-9)*20)*Math.PI/180;
 }
-function refreshLadder(){
-  for(const el of ladderEl.children)el.classList.toggle("active",+el.dataset.n===S.notch);
-  const dl=document.getElementById("dirLbl");
-  dl.textContent=S.dir===1?"RIKTNING FRAM":"RIKTNING BAK";
-  dl.classList.toggle("fwd",S.dir===1);dl.classList.toggle("rev",S.dir===-1);
+const NOTCH_LABELS=(function(){
+  const a=[];
+  for(let k=5;k>=1;k--)a.push("B"+k);
+  a.push("0");
+  for(let n=1;n<=9;n++)a.push(String(n));
+  return a;
+})();
+function notchFromAngle(a){
+  let best=0,bd=99;
+  for(let i=0;i<NOTCH_COUNT;i++){
+    let d=a-notchAngle(i);
+    while(d>Math.PI)d-=2*Math.PI;
+    while(d<-Math.PI)d+=2*Math.PI;
+    if(Math.abs(d)<bd){bd=Math.abs(d);best=i;}
+  }
+  return best-5;
+}
+let ctlDrag=false;
+function setNotch(n){
+  n=Math.max(-5,Math.min(9,n));
+  if(n===S.notch)return;
+  S.notch=n;
+}
+function drawCtlWheel(){
+  const C=ctlCv.width/2,R=88;
+  ctlx.clearRect(0,0,ctlCv.width,ctlCv.height);
+  ctlx.fillStyle="#14170f";
+  ctlx.beginPath();ctlx.arc(C,C,R+16,0,7);ctlx.fill();
+  ctlx.fillStyle="#3a4130";
+  ctlx.beginPath();ctlx.arc(C,C,R+9,0,7);ctlx.fill();
+  for(let i=0;i<NOTCH_COUNT;i++){
+    const a=notchAngle(i),act=(i-5)===S.notch;
+    const x1=C+Math.cos(a)*(R-2),y1=C+Math.sin(a)*(R-2);
+    const x2=C+Math.cos(a)*(R-14),y2=C+Math.sin(a)*(R-14);
+    ctlx.strokeStyle=act?"#efe8d5":"#8d9678";
+    ctlx.lineWidth=act?3:2;
+    ctlx.beginPath();ctlx.moveTo(x1,y1);ctlx.lineTo(x2,y2);ctlx.stroke();
+    const lx=C+Math.cos(a)*(R-27),ly=C+Math.sin(a)*(R-27);
+    ctlx.fillStyle=i-5===S.notch?"#efe8d5":(i-5<0?"#e2a08a":(i-5>0?"#9fd48a":"#cfd6bb"));
+    ctlx.font=(act?"700 13px":"600 11px")+" 'Segoe UI',Arial";
+    ctlx.textAlign="center";ctlx.textBaseline="middle";
+    ctlx.fillText(NOTCH_LABELS[i],lx,ly);
+  }
+  const a=notchAngle(S.notch+5);
+  ctlx.strokeStyle="#1a1e15";ctlx.lineWidth=10;ctlx.lineCap="round";
+  ctlx.beginPath();ctlx.moveTo(C,C);ctlx.lineTo(C+Math.cos(a)*R,C+Math.sin(a)*R);ctlx.stroke();
+  ctlx.strokeStyle="#c9a24b";ctlx.lineWidth=6;
+  ctlx.beginPath();ctlx.moveTo(C,C);ctlx.lineTo(C+Math.cos(a)*R,C+Math.sin(a)*R);ctlx.stroke();
+  ctlx.fillStyle="#e8d8a8";
+  ctlx.beginPath();ctlx.arc(C+Math.cos(a)*R,C+Math.sin(a)*R,11,0,7);ctlx.fill();
+  ctlx.strokeStyle="#7a6329";ctlx.lineWidth=2;ctlx.stroke();
+  ctlx.fillStyle="#242a1c";
+  ctlx.beginPath();ctlx.arc(C,C,13,0,7);ctlx.fill();
+  ctlx.strokeStyle="#c9a24b";ctlx.lineWidth=2;ctlx.stroke();
+  ctlx.fillStyle="#efe8d5";ctlx.font="700 10px Arial";ctlx.textAlign="center";
+  ctlx.fillText("AV",C,C+3);
+}
+function attachWheelDrag(cnv,onAngle){
+  let dragging=false;
+  const rectOf=()=>cnv.getBoundingClientRect();
+  const angleOf=(e)=>{
+    const r=rectOf();
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    return Math.atan2(e.clientY-cy,e.clientX-cx);
+  };
+  cnv.addEventListener("pointerdown",e=>{
+    dragging=true;cnv.setPointerCapture(e.pointerId);
+    onAngle(angleOf(e),true);e.preventDefault();
+  });
+  cnv.addEventListener("pointermove",e=>{
+    if(dragging)onAngle(angleOf(e),false);
+  });
+  cnv.addEventListener("pointerup",()=>{dragging=false;});
+  cnv.addEventListener("pointercancel",()=>{dragging=false;});
+}
+attachWheelDrag(ctlCv,(a,snap)=>{
+  setNotch(notchFromAngle(a));
+});
+
+/* ---------------- Handbrake wheel ---------------- */
+let hbLastAngle=null;
+attachWheelDrag(hbCv,(a,snap)=>{
+  if(hbLastAngle===null){hbLastAngle=a;return;}
+  let d=a-hbLastAngle;
+  while(d>Math.PI)d-=2*Math.PI;
+  while(d<-Math.PI)d+=2*Math.PI;
+  hbLastAngle=a;
+  if(S.hb>=1&&d>0)return;
+  if(S.hb<=0&&d<0)return;
+  S.hbRot+=d;
+  S.hb=Math.max(0,Math.min(1,S.hbRot/(Math.PI*6)));
+  hbLastAngle=a;
+  if(S.hb>=1)toast("Handbromsen är fullt påspänd!");
+});
+setInterval(()=>{hbLastAngle=null;},50);
+function hbStep(dirn){
+  if(dirn>0&&S.hb<1){S.hbRot+=Math.PI/6;S.hb=Math.min(1,S.hbRot/(Math.PI*6));}
+  if(dirn<0&&S.hb>0){S.hbRot-=Math.PI/6;S.hb=Math.max(0,S.hbRot/(Math.PI*6));S.hbRot=Math.max(0,S.hbRot);}
+  if(S.hb>=1)toast("Handbromsen är fullt påspänd!");
+}
+function hbRelease(){S.hb=0;S.hbRot=0;toast("Handbromsen är lossad.");}
+function drawHbWheel(){
+  const C=hbCv.width/2,R=48;
+  hbx.clearRect(0,0,hbCv.width,hbCv.height);
+  hbx.save();hbx.translate(C,C);hbx.rotate(S.hbRot);
+  hbx.strokeStyle="#14170f";hbx.lineWidth=13;
+  hbx.beginPath();hbx.arc(0,0,R,0,7);hbx.stroke();
+  hbx.strokeStyle="#8d4a3a";hbx.lineWidth=9;
+  hbx.beginPath();hbx.arc(0,0,R,0,7);hbx.stroke();
+  hbx.strokeStyle="#14170f";hbx.lineWidth=6;
+  for(let k=0;k<3;k++){
+    hbx.beginPath();hbx.moveTo(0,0);
+    hbx.lineTo(Math.cos(k*2.094)*R,Math.sin(k*2.094)*R);hbx.stroke();
+  }
+  hbx.fillStyle="#5d6650";
+  hbx.beginPath();hbx.arc(0,0,9,0,7);hbx.fill();
+  hbx.restore();
+  hbx.fillStyle="#14170f";
+  hbx.beginPath();hbx.arc(C,C-0.001,3.5,0,7);hbx.fill();
 }
 
+/* ---------------- Route & info DOM ---------------- */
 const routeEl=document.getElementById("route");
 function buildRoute(){
   routeEl.innerHTML="";
   STOPS.forEach((s,i)=>{
     const el=document.createElement("div");
-    el.className="rstop"+(s.terminal?" terminal":"")+(s.pass?"":" passenger");
+    el.className="rstop"+(s.terminal?" terminal":"");
     el.id="rs"+i;
     el.innerHTML=`<span class="dot"></span><span>${s.name}${s.meet?" (mötesplats)":""}</span><span class="arrow" id="ra${i}"></span>`;
     routeEl.appendChild(el);
   });
 }
-function refreshRoute(){
-  const dir=S.dir, nextIdx=nextStopIndex();
-  STOPS.forEach((s,i)=>{
-    const el=document.getElementById("rs"+i), ar=document.getElementById("ra"+i);
-    el.classList.toggle("done",S.served.has(i));
-    el.classList.toggle("next",i===nextIdx);
-    ar.textContent=i===nextIdx?"▶":"";
-  });
-}
-
 function nextStopIndex(){
   if(S.dir===1){
     for(let i=0;i<STOPS.length;i++)
@@ -386,16 +429,31 @@ function nextStopIndex(){
     return 0;
   }
 }
+function refreshRoute(){
+  const nextIdx=nextStopIndex();
+  STOPS.forEach((s,i)=>{
+    const el=document.getElementById("rs"+i), ar=document.getElementById("ra"+i);
+    el.classList.toggle("done",S.served.has(i));
+    el.classList.toggle("next",i===nextIdx);
+    ar.textContent=i===nextIdx?"▶":"";
+  });
+}
 function refreshInfo(){
   const ni=nextStopIndex(),ns=STOPS[ni];
   document.getElementById("nextStop").textContent="Nästa: "+ns.name;
   const dist=Math.abs(ns.d-S.pos);
   document.getElementById("distNext").textContent=dist<1000?Math.round(dist)+" m":(dist/1000).toFixed(2)+" km";
+  document.getElementById("dirLbl").textContent=S.dir===1?"FRAM (→ Hosjö)":"BAK (→ Malmköping)";
   document.getElementById("served").textContent=S.served.size+" / "+STOPS.filter(s=>!s.pass).length;
   document.getElementById("odometer").textContent=Math.round(S.odometer)+" m";
+  const nl=document.getElementById("notchLbl");
+  if(S.notch>0){nl.textContent="FART LÄGE "+S.notch;nl.className="notchtxt pwr";}
+  else if(S.notch<0){nl.textContent="ELBROMS B"+(-S.notch);nl.className="notchtxt brk";}
+  else{nl.textContent="FRILÄGE";nl.className="notchtxt off";}
   const wb=document.getElementById("warnBox");
-  if(S.speed>25.5&&S.speed<26.5&&S.notch>0&&S.notch<=4)wb.textContent="";
-  else if(S.pos<3||S.pos>TRACK_LEN-3)wb.textContent=S.dir===1?"Vändslinga Hosjö – stanna och byt riktning (R)":"Vändslinga Malmköping – stanna och byt riktning (R)";
+  if(S.hb>0.05&&S.notch>0)wb.textContent="⚠ Handbromsen är påspänd!";
+  else if(S.hb>0.05)wb.textContent="Handbroms "+Math.round(S.hb*100)+" %";
+  else if(S.pos<3||S.pos>TRACK_LEN-3)wb.textContent=S.dir===1?"Vändslinga Hosjö – byt riktning (R)":"Vändslinga Malmköping – byt riktning (R)";
   else if(S.dwell>0)wb.textContent="Påstigning pågår…";
   else wb.textContent="";
 }
@@ -404,30 +462,24 @@ function refreshInfo(){
 function step(dt){
   const v=S.speed;
   let a=0;
-
   const rolling=0.055+0.0009*v*v;
   a-=Math.sign(v)*Math.min(rolling,Math.abs(v)/dt);
 
-  if(S.dir!==0&&S.notch>0){
+  const held=S.speed<0.05&&S.hb>0.08;
+  if(S.dir!==0&&S.notch>0&&!held){
     const p=POWER[S.notch-1];
     if(v<p.max)a+=p.a*S.dir;
-    else{
-      if(v-p.max>0.6&&S.dir!==0)a-=0.15*Math.sign(v-S.dir*p.max);
-      if(!S._cutWarned||S._cutWarned!==S.notch){S._cutWarned=S.notch;}
-    }
   }
-  if(S.notch<0){
-    const b=BRAKES[-S.notch-1];
-    a-=Math.sign(v)*b.a;
-  }
+  if(S.notch<0)a-=Math.sign(v)*BRAKES[-S.notch-1];
+  if(S.hb>0)a-=Math.sign(v)*S.hb*1.4;
 
   S.speed+=a*dt;
   if(S.speed<0)S.speed=0;
   if(S.speed>60/3.6)S.speed=60/3.6;
+  if(held&&S.speed<0.05)S.speed=0;
 
   const d=S.speed*dt*S.dir;
-  S.pos+=d;
-  S.odometer+=Math.abs(d);
+  S.pos+=d;S.odometer+=Math.abs(d);
   if(S.pos<0){S.pos=0;S.speed=0;}
   if(S.pos>TRACK_LEN){S.pos=TRACK_LEN;S.speed=0;}
 
@@ -437,125 +489,304 @@ function step(dt){
   }
   checkStopArrival();
 }
-
 function checkStopArrival(){
   const ni=nextStopIndex(),ns=STOPS[ni];
   const dist=Math.abs(ns.d-S.pos);
   if(dist<18&&S.speed===0&&S.lastStopIdx!==ni){
     S.lastStopIdx=ni;
-    if(ns.pass){
-      toast("Signalgränd – trafikplats (ingen hållplats)");
-      return;
-    }
-    if(!S.served.has(ni)){
-      toast("Hållplats "+ns.name+" – öppna dörrarna (Mellanslag)");
-    }else{
-      toast(ns.name);
-    }
+    if(ns.pass){toast("Signalgränd – trafikplats (ingen hållplats)");return;}
+    if(!S.served.has(ni))toast("Hållplats "+ns.name+" – öppna dörrarna (Mellanslag)");
+    else toast(ns.name);
   }
 }
-
 function openDoors(){
   if(S.speed>0.1){toast("Kan inte öppna dörrarna i rörelse!");return;}
   const ni=nextStopIndex();
-  const near=Math.abs(STOPS[ni].d-S.pos)<18;
-  if(!near){toast("Du är inte vid en hållplats.");return;}
+  if(Math.abs(STOPS[ni].d-S.pos)>=18){toast("Du är inte vid en hållplats.");return;}
   if(STOPS[ni].pass){toast("Signalgränd är ingen hållplats.");return;}
-  S.doorsOpen=true;
-  S.served.add(ni);
-  S.dwell=4;
+  S.doorsOpen=true;S.served.add(ni);S.dwell=4;
   toast("Dörrar öppna – påstigning "+STOPS[ni].name);
 }
-
 function toggleDir(){
   if(S.speed>0.05){toast("Byt riktning endast vid stillastående vagn!");return;}
-  S.dir*=-1;
-  S.lastStopIdx=-1;
+  S.dir*=-1;S.lastStopIdx=-1;
   toast(S.dir===1?"Riktningsvändare: FRAM mot Hosjö":"Riktningsvändare: BAK mot Malmköping");
 }
 
-/* ---------------- Rendering: world ---------------- */
-let cam={x:0,y:2200,zoom:1.6};
-function resize(){
-  cv.width=innerWidth;cv.height=innerHeight;
-}
+/* ---------------- First-person rendering ---------------- */
+function resize(){cv.width=innerWidth;cv.height=innerHeight;}
 addEventListener("resize",resize);resize();
 
-const W2S=(x,y)=>[cv.width/2+(x-cam.x)*cam.zoom, cv.height/2+(y-cam.y)*cam.zoom];
+const CAM_H=2.6, HORIZON=0.38;
+function project(fwd,lat,z,F,hzY){
+  const sc=F/fwd;
+  return [cv.width/2+lat*sc, hzY+(CAM_H-z)*sc, sc];
+}
+function relPoint(wx,wy,cx,cy,yaw){
+  const dx=wx-cx,dy=wy-cy;
+  const f=Math.cos(yaw)*dx+Math.sin(yaw)*dy;
+  const l=-Math.sin(yaw)*dx-Math.cos(yaw)*dy;
+  return [f,l];
+}
+function drawSkyGround(hzY){
+  const sky=ctx.createLinearGradient(0,0,0,hzY);
+  sky.addColorStop(0,"#a8c4dc");sky.addColorStop(1,"#d8e4ea");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,cv.width,hzY);
+  ctx.fillStyle="#7f9260";ctx.fillRect(0,hzY,cv.width,cv.height-hzY);
+  ctx.fillStyle="rgba(90,110,70,.35)";ctx.fillRect(0,hzY,cv.width,26);
+}
+function drawFPLakes(cx,cy,yaw,F,hzY){
+  for(const l of LAKES){
+    const cxf=l.pts.reduce((s,p)=>s+p[0],0)/l.pts.length;
+    const cyf=l.pts.reduce((s,p)=>s+p[1],0)/l.pts.length;
+    const [cf]=relPoint(cxf,cyf,cx,cy,yaw);
+    if(cf<8||cf>700)continue;
+    ctx.beginPath();
+    let started=false;
+    for(const p of l.pts){
+      const [f,la]=relPoint(p[0],p[1],cx,cy,yaw);
+      const fd=Math.max(f,2);
+      const [sx,sy]=project(fd,la*fd/f,0,F,hzY);
+      started?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
+      started=true;
+    }
+    ctx.closePath();
+    ctx.fillStyle="#5d84a8";ctx.fill();
+  }
+}
+function drawFPRoads(cx,cy,yaw,F,hzY){
+  ctx.strokeStyle="#d8d2be";ctx.lineWidth=1.5;
+  for(const r of ROADS){
+    ctx.beginPath();
+    let started=false;
+    for(const p of r){
+      const [f,la]=relPoint(p[0],p[1],cx,cy,yaw);
+      if(f<4){started=false;continue;}
+      const [sx,sy]=project(f,la,0,F,hzY);
+      started?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
+      started=true;
+    }
+    ctx.stroke();
+  }
+}
+function drawFPTrack(cx,cy,yaw,F,hzY,dirSign){
+  const samples=[];
+  for(let d=3;d<60;d+=2)samples.push(d);
+  for(let d=60;d<160;d+=5)samples.push(d);
+  for(let d=160;d<420;d+=12)samples.push(d);
 
-function drawTrackPath(p2d,width,ballast){
+  const pts=[];
+  for(const d of samples){
+    const wd=S.pos+d*dirSign;
+    const p=pathAt(wd);
+    const t=tangentAt(wd);
+    const rel=relPoint(p.x,p.y,cx,cy,yaw);
+    if(rel[0]<2.5)continue;
+    const nx=-Math.sin(t),ny=Math.cos(t);
+    const fx=Math.cos(yaw)*nx+Math.sin(yaw)*ny;
+    const fl=-Math.sin(yaw)*nx-Math.cos(yaw)*ny;
+    pts.push({f:rel[0],l:rel[1],fl,fx,d});
+  }
+  if(pts.length<2)return;
+
   ctx.beginPath();
-  p2d.forEach((p,i)=>{const s=W2S(p[0],p[1]);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
-  if(ballast){ctx.strokeStyle="#5b5343";ctx.lineWidth=width*3.2;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();}
-  ctx.strokeStyle="#3d382c";ctx.lineWidth=width*1.9;ctx.stroke();
-  ctx.strokeStyle="#c8c2ae";ctx.lineWidth=width*0.55;ctx.stroke();
+  pts.forEach((p,i)=>{
+    const [sx,sy]=project(p.f,p.l-2.4,0,F,hzY);
+    i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
+  });
+  for(let i=pts.length-1;i>=0;i--){
+    const [sx,sy]=project(pts[i].f,pts[i].l+2.4,0,F,hzY);
+    ctx.lineTo(sx,sy);
+  }
+  ctx.closePath();
+  ctx.fillStyle="#6b6353";ctx.fill();
+
+  ctx.strokeStyle="#4a4436";ctx.lineWidth=1;
+  for(const p of pts){
+    if(p.d>90)continue;
+    const [x1,y1]=project(p.f,p.l-1.25,0,F,hzY);
+    const [x2,y2]=project(p.f,p.l+1.25,0,F,hzY);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+
+  for(const side of [-0.75,0.75]){
+    ctx.beginPath();
+    let started=false;
+    for(const p of pts){
+      const lat=p.l+side*p.fl*0+side;
+      const [sx,sy]=project(p.f,lat,0.15,F,hzY);
+      started?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
+      started=true;
+    }
+    ctx.strokeStyle="#dcd6c2";ctx.lineWidth=2.2;ctx.stroke();
+  }
+
+  ctx.beginPath();
+  let wstarted=false;
+  for(const p of pts){
+    const [sx,sy]=project(p.f,p.l,5.4,F,hzY);
+    wstarted?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);
+    wstarted=true;
+  }
+  ctx.strokeStyle="rgba(30,30,30,.55)";ctx.lineWidth=1;ctx.stroke();
+
+  for(let d=20;d<420;d+=45){
+    const wd=S.pos+d*dirSign;
+    const p=pathAt(wd),t=tangentAt(wd);
+    const rel=relPoint(p.x,p.y,cx,cy,yaw);
+    if(rel[0]<4)continue;
+    const nx=-Math.sin(t),ny=Math.cos(t);
+    const fx=Math.cos(yaw)*nx+Math.sin(yaw)*ny;
+    const fl=-Math.sin(yaw)*nx-Math.cos(yaw)*ny;
+    const plat=rel[1]+4*(fx*Math.abs(fx)+fl*Math.abs(fl)>0?1:-1)*0;
+    const plat2=rel[1]+4*((fx*Math.sign(fx)+fl*Math.sign(fl))>0?1:-1);
+    const [bx,by]=project(rel[0],plat2,0,F,hzY);
+    const [tx,ty]=project(rel[0],plat2,6.2,F,hzY);
+    ctx.strokeStyle="#4a3b2c";ctx.lineWidth=Math.max(1,60/rel[0]);
+    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(tx,ty);ctx.stroke();
+    const [mx1,my1]=project(rel[0],plat2,5.9,F,hzY);
+    const [mx2,my2]=project(rel[0],0,5.6,F,hzY);
+    ctx.beginPath();ctx.moveTo(mx1,my1);ctx.lineTo(mx2,my2);ctx.stroke();
+  }
+}
+function drawFPStops(cx,cy,yaw,F,hzY,dirSign){
+  const ni=nextStopIndex();
+  for(const st of STOPS){
+    const rel=relPoint(pathAt(st.d).x,pathAt(st.d).y,cx,cy,yaw);
+    if(rel[0]<5||rel[0]>220)continue;
+    const [bx,by]=project(rel[0],rel[1]+3.4,0,F,hzY);
+    const [tx,ty]=project(rel[0],rel[1]+3.4,2.7,F,hzY);
+    ctx.strokeStyle="#3a3226";ctx.lineWidth=Math.max(1.5,40/rel[0]);
+    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(tx,ty);ctx.stroke();
+    const [sx1,sy1]=project(rel[0],rel[1]+2.9,2.7,F,hzY);
+    const [sx2,sy2]=project(rel[0],rel[1]+4.4,2.7,F,hzY);
+    ctx.fillStyle=st.d===STOPS[ni].d?"#e0a832":"#efe8d5";
+    ctx.beginPath();
+    ctx.moveTo(sx1,sy1);ctx.lineTo(sx2,sy2);
+    ctx.lineTo(sx2,sy2-14*40/rel[0]*0.35);ctx.lineTo(sx1,sy1-14*40/rel[0]*0.35);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#1a1e15";
+    ctx.font=`700 ${Math.max(9,110/rel[0])}px 'Segoe UI',Arial`;
+    ctx.textAlign="center";
+    ctx.fillText(st.name,(sx1+sx2)/2,(sy1+sy2)/2-Math.max(2,30/rel[0]));
+  }
+}
+function drawFPSprites(cx,cy,yaw,F,hzY){
+  const items=[];
+  for(const t of TREES){
+    const rel=relPoint(t.x,t.y,cx,cy,yaw);
+    if(rel[0]<6||rel[0]>400)continue;
+    items.push({f:rel[0],l:rel[1],kind:"tree",r:t.r,leafy:t.leafy});
+  }
+  for(const h of HOUSES){
+    const rel=relPoint(h[0],h[1],cx,cy,yaw);
+    if(rel[0]<6||rel[0]>400)continue;
+    items.push({f:rel[0],l:rel[1],kind:"house"});
+  }
+  items.sort((a,b)=>b.f-a.f);
+  for(const it of items){
+    const [sx,sy,sc]=project(it.f,it.l,0,F,hzY);
+    if(sx<-100||sx>cv.width+100)continue;
+    if(it.kind==="tree"){
+      const r=it.r*sc*1.4;
+      ctx.fillStyle=it.leafy?"#42532f":"#4d5c38";
+      ctx.beginPath();ctx.arc(sx,sy-r*0.8,r,0,7);ctx.fill();
+      ctx.fillStyle="#3a3226";
+      ctx.fillRect(sx-r*0.08,sy-r*0.5,Math.max(1,r*0.16),r*0.5);
+    }else{
+      const w=16*sc,hh=10*sc;
+      ctx.fillStyle="#8a5a44";
+      ctx.fillRect(sx-w/2,sy-hh,w,hh);
+      ctx.strokeStyle="#5d3c2c";ctx.lineWidth=1;
+      ctx.strokeRect(sx-w/2,sy-hh,w,hh);
+    }
+  }
+}
+function drawCabFrame(){
+  const W=cv.width,H=cv.height;
+  ctx.fillStyle="#242a1c";
+  ctx.fillRect(0,0,W,H*0.085);
+  ctx.fillStyle="#2f3626";
+  ctx.beginPath();
+  ctx.moveTo(0,0);ctx.lineTo(W*0.075,0);ctx.lineTo(W*0.11,H*0.085);ctx.lineTo(0,H*0.085);
+  ctx.closePath();ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(W,0);ctx.lineTo(W*0.925,0);ctx.lineTo(W*0.89,H*0.085);ctx.lineTo(W,H*0.085);
+  ctx.closePath();ctx.fill();
+  const dash=ctx.createLinearGradient(0,H*0.66,0,H);
+  dash.addColorStop(0,"#3a4130");dash.addColorStop(0.12,"#2a3024");dash.addColorStop(1,"#1a1e15");
+  ctx.fillStyle=dash;
+  ctx.beginPath();
+  ctx.moveTo(0,H);
+  ctx.lineTo(0,H*0.72);
+  ctx.quadraticCurveTo(W*0.5,H*0.63,W,H*0.72);
+  ctx.lineTo(W,H);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(200,210,220,.05)";
+  ctx.fillRect(W*0.11,H*0.085,W*0.78,H*0.55);
 }
 
+/* ---------------- Map (top-down) rendering ---------------- */
+function W2S(x,y,cam){return [cv.width/2+(x-cam.x)*cam.zoom, cv.height/2+(y-cam.y)*cam.zoom];}
 function passingLoopPts(centerD,offset){
   const pts=[];
   for(let d=centerD-55;d<=centerD+55;d+=5){
-    const p=pathAt(Math.max(0,Math.min(TRACK_LEN,d)));
-    const t=tangentAt(Math.max(0,Math.min(TRACK_LEN,d)));
+    const dd=Math.max(0,Math.min(TRACK_LEN,d));
+    const p=pathAt(dd),t=tangentAt(dd);
     const nx=-Math.sin(t),ny=Math.cos(t);
-    const frac=Math.abs(d-centerD)/55;
-    const off=offset*(1-Math.min(1,frac*2.2));
+    const off=offset*(1-Math.min(1,Math.abs(d-centerD)/55*2.2));
     pts.push([p.x+nx*off,p.y+ny*off]);
   }
   return pts;
 }
-
-function drawWorld(){
+function drawTrackPathGen(p2d,width,ballast,cam){
+  ctx.beginPath();
+  p2d.forEach((p,i)=>{const s=W2S(p[0],p[1],cam);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
+  if(ballast){ctx.strokeStyle="#5b5343";ctx.lineWidth=width*3.2;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();}
+  ctx.strokeStyle="#3d382c";ctx.lineWidth=width*1.9;ctx.stroke();
+  ctx.strokeStyle="#c8c2ae";ctx.lineWidth=width*0.55;ctx.stroke();
+}
+let cam={x:0,y:2200,zoom:1.6};
+function drawMapView(){
   ctx.fillStyle="#7f9260";ctx.fillRect(0,0,cv.width,cv.height);
-  const [ox,oy]=W2S(-700,-150);
-  const [ex,ey]=W2S(700,2750);
-  ctx.fillStyle="#86986a";ctx.fillRect(ox,oy,ex-ox,ey-oy);
-
+  const wp=pathAt(S.pos);
+  cam.x+=(wp.x-cam.x)*0.08;cam.y+=(wp.y-cam.y)*0.08;
+  const targetZoom=S.speed>10?0.9:1.6;
+  cam.zoom+=(targetZoom-cam.zoom)*0.05;
   for(const l of LAKES){
     ctx.beginPath();
-    l.pts.forEach((p,i)=>{const s=W2S(p[0],p[1]);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
+    l.pts.forEach((p,i)=>{const s=W2S(p[0],p[1],cam);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
     ctx.closePath();ctx.fillStyle="#5d84a8";ctx.fill();
-    ctx.strokeStyle="#4a6f92";ctx.lineWidth=2;ctx.stroke();
   }
-
-  ctx.strokeStyle="#d8d2be";ctx.lineWidth=Math.max(2,6*cam.zoom*0.3);ctx.setLineDash([8,8]);
+  ctx.strokeStyle="#d8d2be";ctx.lineWidth=2;ctx.setLineDash([8,8]);
   for(const r of ROADS){
     ctx.beginPath();
-    r.forEach((p,i)=>{const s=W2S(p[0],p[1]);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
+    r.forEach((p,i)=>{const s=W2S(p[0],p[1],cam);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});
     ctx.stroke();
   }
   ctx.setLineDash([]);
-
   for(const t of TREES){
-    const s=W2S(t.x,t.y);
+    const s=W2S(t.x,t.y,cam);
     if(s[0]<-40||s[0]>cv.width+40||s[1]<-40||s[1]>cv.height+40)continue;
-    ctx.fillStyle=t.c;
+    ctx.fillStyle=t.leafy?"#42532f":"#4d5c38";
     ctx.beginPath();ctx.arc(s[0],s[1],t.r*cam.zoom*0.5,0,7);ctx.fill();
   }
-
   for(const h of HOUSES){
-    const s=W2S(h[0],h[1]);
-    if(s[0]<-60||s[0]>cv.width+60||s[1]<-60||s[1]>cv.height+60)continue;
+    const s=W2S(h[0],h[1],cam);
     ctx.fillStyle="#8a5a44";
     ctx.fillRect(s[0],s[1],16*cam.zoom*0.6,11*cam.zoom*0.6);
-    ctx.strokeStyle="#5d3c2c";ctx.lineWidth=1;ctx.strokeRect(s[0],s[1],16*cam.zoom*0.6,11*cam.zoom*0.6);
   }
-
-  drawTrackPath(MAIN,Math.max(1.2,2.2*cam.zoom*0.55),true);
-  for(const lp of LOOPS)drawTrackPath(passingLoopPts(lp.d,7),Math.max(1,1.8*cam.zoom*0.55),true);
-
-  const endLoops=[
-    {cx:42,cy:-45},{cx:0,cy:2645}
-  ];
-  for(const e of endLoops){
-    ctx.beginPath();ctx.arc(...W2S(e.cx,e.cy),32*cam.zoom,0,7);
+  drawTrackPathGen(MAIN,Math.max(1.2,2.2*cam.zoom*0.55),true,cam);
+  for(const lp of LOOPS)drawTrackPathGen(passingLoopPts(lp.d,7),Math.max(1,1.8*cam.zoom*0.55),true,cam);
+  for(const e of [{cx:42,cy:-45},{cx:0,cy:2645}]){
+    ctx.beginPath();ctx.arc(...W2S(e.cx,e.cy,cam),32*cam.zoom,0,7);
     ctx.strokeStyle="#3d382c";ctx.lineWidth=Math.max(1.5,2.6*cam.zoom*0.55);ctx.stroke();
-    ctx.beginPath();ctx.arc(...W2S(e.cx,e.cy),32*cam.zoom,0,7);
+    ctx.beginPath();ctx.arc(...W2S(e.cx,e.cy,cam),32*cam.zoom,0,7);
     ctx.strokeStyle="#c8c2ae";ctx.lineWidth=1;ctx.stroke();
   }
-
   ctx.textAlign="center";
   STOPS.forEach((s,i)=>{
-    const p=pathAt(s.d),sp=W2S(p.x,p.y);
+    const p=pathAt(s.d),sp=W2S(p.x,p.y,cam);
     if(sp[0]<-80||sp[0]>cv.width+80||sp[1]<-80||sp[1]>cv.height+80)return;
     ctx.fillStyle="#efe8d5";
     ctx.fillRect(sp[0]-14*cam.zoom*0.55,sp[1]-3,28*cam.zoom*0.55,6);
@@ -570,18 +801,11 @@ function drawWorld(){
     ctx.strokeText(label,sp[0],sp[1]-14);
     ctx.fillText(label,sp[0],sp[1]-14);
   });
-
-  const pl=LOOPS.map(l=>({p:pathAt(l.d)}));
-  pl.forEach(o=>{
-    const sp=W2S(o.p.x,o.p.y);
-    ctx.fillStyle="#e0a832";ctx.beginPath();ctx.arc(sp[0]+4,sp[1]-20,3,0,7);ctx.fill();
-  });
-
-  const wp=pathAt(S.pos),wa=wp.ang+Math.PI/2;
+  const p2=pathAt(S.pos),t2=tangentAt(S.pos),ang=p2.ang+(S.dir===1?Math.PI/2:-Math.PI/2);
   const sc=Math.max(0.55,cam.zoom*0.6);
   ctx.save();
-  ctx.translate(...W2S(wp.x,wp.y));
-  ctx.rotate(wa);
+  ctx.translate(...W2S(p2.x,p2.y,cam));
+  ctx.rotate(ang);
   ctx.fillStyle=S.dwell>0?"#e0a832":"#8a2f28";
   ctx.strokeStyle="#1a1e15";ctx.lineWidth=1.5;
   ctx.beginPath();
@@ -590,13 +814,12 @@ function drawWorld(){
   ctx.fillStyle="#2b3440";
   ctx.fillRect(-6.5*sc,-30*sc,13*sc,20*sc);
   ctx.fillRect(-6.5*sc,-4*sc,13*sc,20*sc);
-  if(S.doorsOpen){ctx.fillStyle="#1a1e15";ctx.fillRect(-3*sc,-24*sc,6*sc,10*sc);ctx.fillRect(-3*sc,2*sc,6*sc,10*sc);}
   ctx.fillStyle=S.dir===1?"#f5e27a":"#5a5540";
-  ctx.beginPath();ctx.arc(0,S.dir===1?-33*sc:33*sc,2.6*sc,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(0,-33*sc,2.6*sc,0,7);ctx.fill();
   ctx.restore();
 }
 
-/* ---------------- Minimap ---------------- */
+/* ---------------- Minimap & speedo ---------------- */
 function drawMinimap(){
   mmx.clearRect(0,0,mm.width,mm.height);
   mmx.fillStyle="#242a1c";mmx.fillRect(0,0,mm.width,mm.height);
@@ -622,8 +845,6 @@ function drawMinimap(){
   mmx.beginPath();mmx.arc(mx(wp[0]),my(wp[1]),4.5,0,7);mmx.fill();
   mmx.strokeStyle="#fff";mmx.lineWidth=1.2;mmx.stroke();
 }
-
-/* ---------------- Speedometer ---------------- */
 function drawSpeedo(){
   spx.clearRect(0,0,spd.width,spd.height);
   const cx=85,cy=95,R=72;
@@ -649,22 +870,19 @@ function drawSpeedo(){
       spx.fillText(tick,cx+Math.cos(ta)*(R-26),cy+Math.sin(ta)*(R-26)+3);
     }
   }
-  spx.fillStyle="#e0a832";spx.font="700 8px Arial";
-  spx.fillText("25",cx+Math.cos(gA)*(R+2),cy+Math.sin(gA)*(R+2));
   const na=a0+(a1-a0)*frac;
   spx.strokeStyle="#efe8d5";spx.lineWidth=3;
   spx.beginPath();spx.moveTo(cx,cy);spx.lineTo(cx+Math.cos(na)*(R-14),cy+Math.sin(na)*(R-14));spx.stroke();
   spx.fillStyle="#1a1e15";spx.beginPath();spx.arc(cx,cy,5,0,7);spx.fill();
   document.getElementById("speedVal").textContent=Math.round(v);
+  const hbp=document.getElementById("hbPct");
+  hbp.textContent=S.hb>0?"Påspänd "+Math.round(S.hb*100)+" %":"Lösad";
+  hbp.style.color=S.hb>0?"#e2a08a":"#9aa286";
 }
 
 /* ---------------- Input ---------------- */
-function notchUp(){
-  if(S.notch<POWER.length)S.notch++;
-}
-function notchDown(){
-  if(S.notch>-BRAKES.length)S.notch--;
-}
+function notchUp(){setNotch(S.notch+1);}
+function notchDown(){setNotch(S.notch-1);}
 addEventListener("keydown",e=>{
   if(!S.started){
     if(e.code==="Enter"||e.code==="Space")startGame();
@@ -676,6 +894,9 @@ addEventListener("keydown",e=>{
     case "KeyR":toggleDir();break;
     case "Space":openDoors();e.preventDefault();break;
     case "KeyB":toast("🔔 Bell!");break;
+    case "KeyX":hbStep(1);break;
+    case "KeyZ":hbStep(-1);break;
+    case "KeyV":toggleView();break;
     case "KeyM":toggleSound();break;
     case "KeyH":document.getElementById("overlay").style.display="flex";S.started=false;break;
   }
@@ -684,10 +905,18 @@ function toggleSound(){
   S.soundOn=!S.soundOn;
   document.getElementById("soundBtn").textContent=S.soundOn?"🔊 Ljud":"🔇 Ljud";
 }
+function toggleView(){
+  S.view=S.view==="cab"?"map":"cab";
+  document.getElementById("viewBtn").textContent=S.view==="cab"?"🗺 Karta (V)":"🚋 Förarplats (V)";
+  toast(S.view==="cab"?"Förarplatsvy":"Kartvy");
+}
 document.getElementById("soundBtn").onclick=toggleSound;
+document.getElementById("viewBtn").onclick=toggleView;
 document.getElementById("doorBtn").onclick=openDoors;
 document.getElementById("bellBtn").onclick=()=>toast("🔔 Bell!");
 document.getElementById("revBtn").onclick=toggleDir;
+document.getElementById("hbApply").onclick=()=>hbStep(1);
+document.getElementById("hbRelease").onclick=hbRelease;
 document.getElementById("startBtn").onclick=startGame;
 function startGame(){
   document.getElementById("overlay").style.display="none";
@@ -703,22 +932,32 @@ function frame(now){
   if(S.started)step(dt);
   updateAudio();
 
-  const wp=pathAt(S.pos);
-  cam.x+=(wp.x-cam.x)*Math.min(1,dt*3);
-  cam.y+=(wp.y-cam.y)*Math.min(1,dt*3);
-  const targetZoom=S.speed>10?0.9:1.6;
-  cam.zoom+=(targetZoom-cam.zoom)*Math.min(1,dt*1.5);
-
-  drawWorld();
+  if(S.view==="cab"){
+    const wp=pathAt(S.pos);
+    let yaw=tangentAt(S.pos);
+    if(S.dir===-1)yaw+=Math.PI;
+    const F=cv.height*1.05,hzY=cv.height*HORIZON;
+    const cx=wp.x,cy=wp.y;
+    drawSkyGround(hzY);
+    drawFPLakes(cx,cy,yaw,F,hzY);
+    drawFPRoads(cx,cy,yaw,F,hzY);
+    drawFPTrack(cx,cy,yaw,F,hzY,S.dir);
+    drawFPSprites(cx,cy,yaw,F,hzY);
+    drawFPStops(cx,cy,yaw,F,hzY,S.dir);
+    drawCabFrame();
+  }else{
+    drawMapView();
+  }
   drawMinimap();
   drawSpeedo();
-  refreshLadder();
+  drawCtlWheel();
+  drawHbWheel();
   refreshRoute();
   refreshInfo();
 
   requestAnimationFrame(frame);
 }
-buildLadder();buildRoute();
+buildRoute();
 requestAnimationFrame(frame);
 </script>
 </body>
